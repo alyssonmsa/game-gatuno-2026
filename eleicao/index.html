@@ -11,6 +11,11 @@
 <meta property="og:url" content="https://alyssonmsa.github.io/game-gatuno-2026/eleicao/">
 <link rel="icon" href="../sprites/logo.png">
 <link rel="apple-touch-icon" href="../sprites/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eleição Gatuno">
 <title>Eleição Gatuno 2026 · Justiça Gatuna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +60,9 @@ button{font:inherit;color:inherit}
 @keyframes gira{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
 #girar h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
 #girar p{margin:0;max-width:30ch;color:var(--muted);font-size:19px;font-weight:600}
+#girar .dica-ios{font-size:16px;max-width:34ch;background:rgba(0,0,0,.35);border:2px solid var(--fence);border-radius:10px;padding:10px 14px;color:var(--chalk)}
+#girar .dica-ios b{color:var(--ball)}
+.cheia-btn{font-size:16px}
 
 /* ---------- portão (toque pra começar, libera som e tela cheia) ---------- */
 #portao{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;background:radial-gradient(circle at 50% 45%, #24452f, #0b1711 75%)}
@@ -273,6 +281,8 @@ button{font:inherit;color:inherit}
   <div class="fone" aria-hidden="true"></div>
   <h2>Gire o celular</h2>
   <p>A Eleição Gatuno roda deitada, com a tela na horizontal. Destrave a rotação se precisar.</p>
+  <button class="btn big" id="girarCheia" type="button" hidden>Tela cheia e deitar ⛶</button>
+  <p class="dica-ios" id="dicaIos" hidden>No iPhone, pra abrir em tela cheia: toque em <b>Compartilhar</b> <span aria-hidden="true">⬆️</span> e depois em <b>Adicionar à Tela de Início</b>. Abra a Eleição pelo ícone.</p>
 </div>
 
 <div id="carregando"><span>Abrindo a urna…</span></div>
@@ -280,7 +290,7 @@ button{font:inherit;color:inherit}
 <section id="portao" class="tela" hidden aria-label="Começar">
   <img src="../sprites/logo.png" alt="ATP Amigos Tênis Prime">
   <div class="titulo">ELEIÇÃO <em>GATUNO</em> 2026</div>
-  <div class="toque">Toque para começar ▸</div>
+  <div class="toque" id="toqueTxt">Toque para começar ▸</div>
 </section>
 
 <section id="video" class="tela" hidden aria-label="Abertura">
@@ -297,6 +307,7 @@ button{font:inherit;color:inherit}
         <span class="demo" id="demoTag" hidden title="Sem Firebase configurado: os votos ficam só neste aparelho">Modo demonstração</span></div>
       <div class="top-dir">
         <span class="chip" data-status></span>
+        <button class="icon-btn cheia-btn" type="button" aria-label="Tela cheia" hidden>⛶</button>
         <button class="icon-btn sound-btn" type="button" aria-label="Desligar som">🔊</button>
       </div>
     </div>
@@ -319,6 +330,7 @@ button{font:inherit;color:inherit}
     <div class="secao">Zona Prime · Seção 2026<b>Cabine de votação</b></div>
     <div class="dir">
       <span class="chip" data-status></span>
+      <button class="icon-btn cheia-btn" type="button" aria-label="Tela cheia" hidden>⛶</button>
       <button class="icon-btn sound-btn" type="button" aria-label="Desligar som">🔊</button>
     </div>
   </div>
@@ -365,14 +377,41 @@ function syncSom(){ document.querySelectorAll('.sound-btn').forEach(b => { b.tex
 document.querySelectorAll('.sound-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setMudo(!estaMudo()); syncSom(); }));
 syncSom();
 
-/* ---------- tela cheia e paisagem (Android; no iPhone fica só o aviso de girar) ---------- */
-async function telaCheia(){
-  try {
-    const el = document.documentElement;
-    if (!document.fullscreenElement && el.requestFullscreen && matchMedia('(pointer:coarse)').matches) await el.requestFullscreen({ navigationUI:'hide' });
-    if (screen.orientation?.lock) await screen.orientation.lock('landscape');
-  } catch(e){}
+/* ---------- tela cheia e paisagem ----------
+   O navegador só deixa entrar em tela cheia depois de um toque. Então o primeiro toque em
+   qualquer lugar já põe em tela cheia e trava deitado (Android). No iPhone, o Safari não tem
+   tela cheia pra páginas: a saída é abrir pelo ícone da Tela de Início (sem as barras do Safari). */
+const DOC = document.documentElement;
+const podeCheia = !!(DOC.requestFullscreen || DOC.webkitRequestFullscreen);
+const ehToque = matchMedia('(pointer:coarse)').matches;
+const ehIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalado = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+const emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let querCheia = true, pedindo = false;
+function deitar(){ try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch(e){} }
+async function telaCheia(forcar = false){
+  if ((!querCheia && !forcar) || instalado || !podeCheia || emCheia() || pedindo) return deitar();
+  pedindo = true;
+  try { await (DOC.requestFullscreen ? DOC.requestFullscreen({ navigationUI:'hide' }) : DOC.webkitRequestFullscreen()); } catch(e){}
+  pedindo = false; deitar();
 }
+// qualquer toque (no celular) entra em tela cheia, a não ser que a pessoa tenha saído pelo botão
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if (ehToque) telaCheia(); }, true));
+function syncCheia(){
+  document.querySelectorAll('.cheia-btn').forEach(b => { b.hidden = !podeCheia || instalado; b.textContent = emCheia() ? '🗗' : '⛶'; b.setAttribute('aria-label', emCheia() ? 'Sair da tela cheia' : 'Tela cheia'); });
+}
+document.querySelectorAll('.cheia-btn').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  if (emCheia()){ querCheia = false; (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); }
+  else { querCheia = true; telaCheia(true); }
+}));
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, syncCheia));
+syncCheia();
+// aviso de girar: no Android, o botão entra em tela cheia e já deita a tela sozinho
+$('#girarCheia').hidden = !podeCheia || instalado;
+$('#girarCheia').addEventListener('click', () => { querCheia = true; telaCheia(true); });
+$('#dicaIos').hidden = !(ehIOS && !podeCheia && !instalado);
+if (podeCheia && ehToque && !instalado) $('#toqueTxt').textContent = 'Toque para começar em tela cheia ▸';
 
 /* ---------- dados ---------- */
 let store, cfg = null, meuVoto = votoLocal(), est = 'fechada';
@@ -402,11 +441,19 @@ setInterval(tick, 250);
 
 /* ---------- abertura (vídeo) ---------- */
 const vid = $('#vid');
-function irInicio(){ vid.pause(); mostrar('#inicio'); }
+const videoNativo = ehIOS && !podeCheia && !instalado && !!vid.webkitEnterFullscreen;
+function irInicio(){
+  vid.pause();
+  if (vid.webkitDisplayingFullscreen) try { vid.webkitExitFullscreen(); } catch(e){}
+  mostrar('#inicio');
+}
 function tocarVideo(){
   mostrar('#video'); vid.currentTime = 0; vid.muted = estaMudo();
-  vid.play().catch(() => { vid.muted = true; vid.play().catch(irInicio); });
+  vid.play().then(() => { if (videoNativo) try { vid.webkitEnterFullscreen(); } catch(e){} })
+     .catch(() => { vid.muted = true; vid.play().catch(irInicio); });
 }
+// fechou o player do iPhone: vai pro início
+vid.addEventListener('webkitendfullscreen', () => { if (!$('#video').hidden) irInicio(); });
 vid.addEventListener('ended', irInicio);
 vid.addEventListener('error', irInicio);
 $('#pular').addEventListener('click', irInicio);
