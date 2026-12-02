@@ -428,14 +428,19 @@ const ehIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform 
 const instalado = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
 const emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 let querCheia = true, pedindo = false;
-// vídeo e início: deitado. Cabine: em pé. Só pede pra girar no celular (tablet e computador ficam livres).
+// vídeo e início: deitado. Cabine: livre (urna deitada ou em pé, conforme o celular). Só pede pra girar no celular.
 const ehCelular = ehToque && Math.min(screen.width, screen.height) < 600;
 const telaAtual = () => ['#portao', '#video', '#inicio', '#cabine'].find(t => !$(t).hidden) || '#inicio';
-const querEmPe = () => telaAtual() === '#cabine';
-function deitar(){ try { screen.orientation?.lock?.(querEmPe() ? 'portrait' : 'landscape').catch(() => {}); } catch(e){} }
+const orientacaoLivre = () => telaAtual() === '#cabine';
+function deitar(){
+  try {
+    if (orientacaoLivre()) screen.orientation?.unlock?.();
+    else screen.orientation?.lock?.('landscape').catch(() => {});
+  } catch(e){}
+}
 function aplicarOrientacao(){
-  const empe = querEmPe(), retrato = innerHeight > innerWidth;
-  const pedir = ehCelular && (empe ? !retrato : retrato);
+  const empe = false, retrato = innerHeight > innerWidth;
+  const pedir = ehCelular && !orientacaoLivre() && retrato;
   $('#girar').classList.toggle('on', pedir);
   $('#girarFone').classList.toggle('empe', empe);
   $('#girarTit').textContent = empe ? 'Vire o celular em pé' : 'Gire o celular';
@@ -482,7 +487,7 @@ function barrasEscondidas(){
 function checarBarras(){
   if (!modoIOS) return;
   const deitado = innerWidth > innerHeight;
-  DOC.classList.toggle('barras', deitado && !querEmPe() && !iosIgnorar && !barrasEscondidas());
+  DOC.classList.toggle('barras', deitado && !iosIgnorar && !barrasEscondidas());
 }
 window.checarBarras = checarBarras;
 if (modoIOS){
