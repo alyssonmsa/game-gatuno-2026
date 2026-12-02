@@ -48,20 +48,33 @@ button{font:inherit;color:inherit}
 .chip.aberta::before{background:var(--ok);animation:pisca 1.2s ease-in-out infinite}
 .chip.encerrada{border-color:var(--alarm)}
 .chip.encerrada::before{background:var(--alarm)}
+.chip .curto{display:none}
+@media (max-width: 560px){ .chip .longo{display:none} .chip .curto{display:inline} .chip{font-size:14px;padding:5px 10px} }
 .chip b{font-family:var(--display);font-weight:400;font-variant-numeric:tabular-nums;color:var(--ball);letter-spacing:0}
 @keyframes pisca{50%{opacity:.25}}
 
 /* ---------- gire o celular ---------- */
 #girar{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 40%, #1f3d2c, #0b1711)}
-@media (orientation: portrait){ #girar{display:flex} }
+#girar.on{display:flex}
 .fone{width:74px;height:124px;border:5px solid var(--chalk);border-radius:14px;position:relative;animation:gira 2.4s cubic-bezier(.6,0,.3,1) infinite}
 .fone::after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;border-radius:2px;background:var(--chalk);transform:translateX(-50%)}
 .fone::before{content:"🐱";position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
 @keyframes gira{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+.fone.empe{animation-name:giraEmPe}
+@keyframes giraEmPe{0%,20%{transform:rotate(-90deg)}55%,85%{transform:rotate(0)}100%{transform:rotate(0)}}
 #girar h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
 #girar p{margin:0;max-width:30ch;color:var(--muted);font-size:19px;font-weight:600}
-#girar .dica-ios{font-size:16px;max-width:34ch;background:rgba(0,0,0,.35);border:2px solid var(--fence);border-radius:10px;padding:10px 14px;color:var(--chalk)}
-#girar .dica-ios b{color:var(--ball)}
+/* iPhone: a página ganha uma rolagem curta; deslizar pra cima faz o Safari esconder as barras */
+html.ios-rolagem, html.ios-rolagem body{height:auto;overflow:visible;overscroll-behavior:auto}
+html.ios-rolagem body::after{content:"";display:block;height:calc(100vh + 90px);height:calc(100lvh + 90px)}
+#deslize{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;touch-action:pan-y;background:rgba(5,10,8,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.ios-rolagem.barras #deslize{display:flex}
+#deslize .mao{font-size:54px;line-height:1;animation:sobeMao 1.4s cubic-bezier(.5,0,.3,1) infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}
+@keyframes sobeMao{0%{transform:translateY(40px);opacity:0}20%{opacity:1}80%{transform:translateY(-40px);opacity:1}100%{transform:translateY(-50px);opacity:0}}
+#deslize .seta{font-family:var(--display);font-size:30px;color:var(--ball);line-height:1;animation:pisca 1.4s steps(2) infinite}
+#deslize h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(22px,5vw,32px);line-height:1.1}
+#deslize p{margin:0;max-width:40ch;color:var(--muted);font-size:17px;font-weight:600}
+#deslize .link{font-size:15px;color:var(--muted)}
 .cheia-btn{font-size:16px}
 
 /* ---------- portão (toque pra começar, libera som e tela cheia) ---------- */
@@ -156,7 +169,7 @@ button{font:inherit;color:inherit}
 .urna{position:relative;z-index:1;width:min(94vw, calc((100dvh - 64px)*2.05));aspect-ratio:2.05;container-type:inline-size}
 .urna-corpo{position:absolute;inset:0;display:grid;grid-template-columns:62% 1fr;gap:2.2cqw;padding:2cqw 2.2cqw 2.4cqw;border-radius:2.2cqw;background:linear-gradient(180deg, #ebe6d8 0%, var(--urna) 60%, var(--urna2) 100%);box-shadow:0 1.2cqw 0 #a9a392, 0 2.4cqw 3cqw rgba(0,0,0,.55), inset 0 .3cqw 0 rgba(255,255,255,.6)}
 .moldura{background:#3b3e42;border-radius:1.4cqw;padding:1.3cqw;box-shadow:inset 0 .3cqw .8cqw rgba(0,0,0,.6)}
-.lcd{position:relative;height:100%;background:var(--lcd);color:var(--lcdInk);border-radius:.5cqw;overflow:hidden;font-family:var(--tela);touch-action:pan-y}
+.lcd{position:relative;height:100%;container-type:inline-size;background:var(--lcd);color:var(--lcdInk);border-radius:.5cqw;overflow:hidden;font-family:var(--tela);touch-action:pan-y}
 .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px)}
 .painel{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
 .jg{display:flex;align-items:center;justify-content:center;gap:1.2cqw;height:7cqw;color:#2a2a2a;border-bottom:.25cqw solid #b7b09d}
@@ -174,99 +187,119 @@ button{font:inherit;color:inherit}
 .t-corrige{background:linear-gradient(180deg, #ff9a45, var(--laranja))!important}
 .t-confirma{background:linear-gradient(180deg, #2ec267, var(--verde))!important;height:7.2cqw!important}
 .urna.travada .teclado,.urna.travada .especiais{filter:saturate(.4) brightness(.85)}
+@media (orientation: portrait){
+  .urna{width:min(96vw, 520px, calc((100dvh - 64px)/1.6));aspect-ratio:auto}
+  .urna-corpo{position:relative;inset:auto;grid-template-columns:1fr;gap:2.5cqw;padding:3cqw;border-radius:4cqw;box-shadow:0 2cqw 0 #a9a392, 0 4cqw 5cqw rgba(0,0,0,.55), inset 0 .5cqw 0 rgba(255,255,255,.6)}
+  .moldura{border-radius:2.6cqw;padding:2cqw}
+  .lcd{height:auto;aspect-ratio:1.3564;border-radius:1cqw}
+  .painel{gap:2.5cqw}
+  .jg{height:9cqw;gap:2cqw;border-bottom-width:.4cqw}
+  .jg svg{width:8cqw;height:8cqw}
+  .jg span{font-size:4.6cqw}
+  .teclado{flex:none;gap:2.2cqw 3.5cqw;padding:2.5cqw 7cqw;border-radius:2cqw}
+  .tecla{height:11cqw;font-size:6.4cqw;border-radius:1.6cqw;box-shadow:0 .9cqw 0 #000, inset 0 .3cqw 0 rgba(255,255,255,.12)}
+  .tecla::after{right:1.6cqw;top:1.6cqw;width:.9cqw;height:.9cqw}
+  .tecla:active,.tecla.on{transform:translateY(.7cqw);box-shadow:0 .2cqw 0 #000}
+  .especiais{gap:2.5cqw}
+  .especiais .tecla{font-size:3.6cqw;height:11cqw}
+  .t-confirma{height:14cqw!important}
+  .biombo{display:none}
+  .cab-palco{place-items:start center;padding-top:8px;overflow-y:auto}
+}
 
-/* telas da urna (dentro do LCD) */
-.view{position:absolute;inset:0;padding:2cqw 2.4cqw 0;display:flex;flex-direction:column;animation:viewIn .25s ease-out}
+/* telas da urna (dentro do LCD): cqw = largura da própria tela, serve pra urna deitada e em pé */
+.view{position:absolute;inset:0;padding:3.53cqw 4.23cqw 0;display:flex;flex-direction:column;animation:viewIn .25s ease-out}
 @keyframes viewIn{from{opacity:0}}
-.seuvoto{font-size:1.7cqw;font-weight:700;letter-spacing:.02em}
-.cargo{font-size:3cqw;font-weight:700;margin:.4cqw 0 .8cqw 6cqw;white-space:nowrap}
-.numero{display:flex;align-items:center;gap:1cqw;font-size:1.9cqw}
-.caixas{display:flex;gap:.7cqw}
-.caixa{width:3.6cqw;height:4.6cqw;border:.2cqw solid #222;display:grid;place-items:center;font-size:3.6cqw;font-weight:700;background:#fff}
+.seuvoto{font-size:3cqw;font-weight:700;letter-spacing:.02em}
+.cargo{font-size:5.29cqw;font-weight:700;margin:0.71cqw 0 1.41cqw 10.59cqw;white-space:nowrap}
+.numero{display:flex;align-items:center;gap:1.76cqw;font-size:3.35cqw}
+.caixas{display:flex;gap:1.24cqw}
+.caixa{width:6.35cqw;height:8.12cqw;border:0.35cqw solid #222;display:grid;place-items:center;font-size:6.35cqw;font-weight:700;background:#fff}
 .caixa.cursor{animation:cursor 1s steps(2) infinite}
 @keyframes cursor{50%{background:#222}}
 .caixa.dig{animation:digIn .15s ease-out}
 @keyframes digIn{from{transform:scale(1.25)}}
-.dica{margin-top:auto;padding:1cqw 0 1.4cqw;font-size:1.55cqw;color:#444;border-top:.2cqw solid #222;display:flex;justify-content:space-between;align-items:center;gap:1cqw}
+.dica{margin-top:auto;padding:1.76cqw 0 2.47cqw;font-size:2.73cqw;color:#444;border-top:0.35cqw solid #222;display:flex;justify-content:space-between;align-items:center;gap:1.76cqw}
 .dica b{color:#111}
-.galeria{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:.4cqw 1cqw;margin-top:1cqw}
-.mini{display:flex;flex-direction:column;align-items:center;gap:.3cqw;background:none;border:0;padding:.3cqw;border-radius:.6cqw;cursor:pointer;font-family:var(--tela);color:#111}
+.galeria{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:0.71cqw 1.76cqw;margin-top:1.76cqw}
+.mini{display:flex;flex-direction:column;align-items:center;gap:0.53cqw;background:none;border:0;padding:0.53cqw;border-radius:1.06cqw;cursor:pointer;font-family:var(--tela);color:#111}
 .mini:hover,.mini:focus-visible{background:#dfe2da}
-.mini img{width:var(--av,5.4cqw);height:var(--av,5.4cqw);border-radius:50%;border:.25cqw solid #222;background:#d8d8d8;filter:grayscale(1) contrast(1.1);object-fit:cover}
+.mini img{width:var(--av,9.53cqw);height:var(--av,9.53cqw);border-radius:50%;border:0.44cqw solid #222;background:#d8d8d8;filter:grayscale(1) contrast(1.1);object-fit:cover}
 .mini{min-width:0;max-width:100%}
 .galeria.apertada .mini span b{display:block}
 .galeria.apertada .mini span{line-height:1.15}
-.mini span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs,1.3cqw);font-weight:700;line-height:1.1;text-align:center}
+.mini span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs,2.29cqw);font-weight:700;line-height:1.1;text-align:center}
 .mini.conf img{opacity:.55}
 .mini.conf span{color:#b3261e}
 .mini{animation:miniIn .35s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes miniIn{from{opacity:0;transform:translateY(1cqw) scale(.85)}}
+@keyframes miniIn{from{opacity:0;transform:translateY(1.76cqw) scale(.85)}}
 
 /* candidato */
-.cand{display:grid;grid-template-columns:minmax(0,1fr) 15.5cqw 13.5cqw;grid-template-rows:auto minmax(0,1fr) auto;column-gap:1.2cqw;padding-right:1.6cqw}
+.cand{display:grid;grid-template-columns:minmax(0,1fr) 27.35cqw 23.82cqw;grid-template-rows:auto minmax(0,1fr) auto;column-gap:2.12cqw;padding-right:2.82cqw}
 .cand .cab{grid-column:1 / 3}
 .cand .foto{grid-column:3;grid-row:1 / 3}
 .cand .radar{grid-column:2;grid-row:2}
 .cand .info{display:flex;flex-direction:column;min-width:0}
-.cand .cargo{margin-left:4cqw}
-.campos{margin-top:1.2cqw;display:grid;grid-template-columns:auto 1fr;gap:.5cqw .8cqw;font-size:1.75cqw;align-items:baseline}
+.cand .cargo{margin-left:7.06cqw}
+.campos{margin-top:2.12cqw;display:grid;grid-template-columns:auto 1fr;gap:0.88cqw 1.41cqw;font-size:3.09cqw;align-items:baseline}
 .campos dt{white-space:nowrap}
+.campos .nm.longo{font-size:3.4cqw}
 .campos dd{margin:0;font-weight:700;min-width:0}
-.campos .nm{font-size:2.4cqw;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.05}
-.slogan{margin:1cqw 0 0;font-size:1.45cqw;color:#444;font-style:italic;line-height:1.25}
+.campos .nm{font-size:4.23cqw;text-transform:uppercase;overflow-wrap:normal;white-space:nowrap;line-height:1.05}
+.slogan{margin:1.76cqw 0 0;font-size:2.56cqw;color:#444;font-style:italic;line-height:1.25}
 .radar{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .radar svg{width:100%;height:auto;overflow:visible}
-.radar .tit{font-size:1.35cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555;margin-bottom:.2cqw}
+.radar .tit{font-size:2.38cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555;margin-bottom:0.35cqw}
 .radar .grade{fill:none;stroke:#b9bcb4;stroke-width:.6}
 .radar .eixo{stroke:#c9ccc4;stroke-width:.5}
 .radar .area{fill:rgba(20,20,20,.22);stroke:#111;stroke-width:1.3;stroke-linejoin:round}
 .radar .pto{fill:#111}
 .radar text{font:700 7px Arial, sans-serif;fill:#222}
 .radar text.v{font-weight:400;fill:#555;font-size:6.2px}
-.foto{position:relative;align-self:stretch;margin:0 0 1.2cqw;border:.25cqw solid #222;background:linear-gradient(180deg, #f6f6f2, #d9dbd3);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.foto{position:relative;align-self:stretch;margin:0 0 2.12cqw;border:0.44cqw solid #222;background:linear-gradient(180deg, #f6f6f2, #d9dbd3);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .foto img{height:94%;max-width:96%;object-fit:contain;object-position:bottom;filter:grayscale(1) contrast(1.2) brightness(1.03);animation:fotoIn .45s cubic-bezier(.2,1,.3,1), respira 4s 0.45s ease-in-out infinite;transform-origin:50% 100%}
 .foto.esq img{animation-name:fotoInEsq, respira}
 @keyframes fotoIn{from{transform:translateX(60%);opacity:0}}
 @keyframes fotoInEsq{from{transform:translateX(-60%);opacity:0}}
 @keyframes respira{50%{transform:scale(1.025)}}
 .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,255,255,.18), transparent 30%);pointer-events:none}
-.carimbo{position:absolute;left:50%;top:42%;z-index:2;transform:translate(-50%,-50%) rotate(-14deg);font:900 1.75cqw/1 var(--tela);letter-spacing:.04em;color:#c0201b;border:.45cqw double #c0201b;padding:.6cqw 1cqw;background:rgba(255,255,255,.55);text-transform:uppercase;animation:carimbo .35s .35s cubic-bezier(.3,1.6,.5,1) both;mix-blend-mode:multiply}
+.carimbo{position:absolute;left:50%;top:42%;z-index:2;transform:translate(-50%,-50%) rotate(-14deg);font:900 3.09cqw/1 var(--tela);letter-spacing:.04em;color:#c0201b;border:0.79cqw double #c0201b;padding:1.06cqw 1.76cqw;background:rgba(255,255,255,.55);text-transform:uppercase;animation:carimbo .35s .35s cubic-bezier(.3,1.6,.5,1) both;mix-blend-mode:multiply}
 @keyframes carimbo{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}}
 .cand .dica{grid-column:1 / -1}
 .instr{line-height:1.35}
-.nav{display:flex;gap:.8cqw}
-.nav button{width:4.6cqw;height:3.4cqw;border-radius:.6cqw;border:.2cqw solid #333;background:#fff;font:700 1.9cqw/1 var(--tela);cursor:pointer;color:#111}
+.nav{display:flex;gap:1.41cqw}
+.nav button{width:8.12cqw;height:6cqw;border-radius:1.06cqw;border:0.35cqw solid #333;background:#fff;font:700 3.35cqw/1 var(--tela);cursor:pointer;color:#111}
 .nav button:active{background:#ddd}
-.confisc-msg{margin:1cqw 0 0;font-size:1.45cqw;font-weight:700;color:#b3261e;line-height:1.25}
+.confisc-msg{margin:1.76cqw 0 0;font-size:2.56cqw;font-weight:700;color:#b3261e;line-height:1.25}
 
 /* mensagens grandes */
-.centro{align-items:center;justify-content:center;text-align:center;gap:1.2cqw;padding-bottom:2cqw}
-.grande{font-size:5cqw;font-weight:700;letter-spacing:.02em}
-.media{font-size:2.6cqw;font-weight:700}
-.peq{font-size:1.8cqw;color:#333;max-width:42cqw;line-height:1.3}
+.centro{align-items:center;justify-content:center;text-align:center;gap:2.12cqw;padding-bottom:3.53cqw}
+.grande{font-size:8.82cqw;font-weight:700;letter-spacing:.02em}
+.media{font-size:4.59cqw;font-weight:700}
+.peq{font-size:3.18cqw;color:#333;max-width:74.11cqw;line-height:1.3}
 .nulo{animation:pisca 1s steps(2) infinite}
-.meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.8cqw}
-.piada{font-size:1.75cqw;color:#333;line-height:1.3}
+.meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.41cqw}
+.piada{font-size:3.09cqw;color:#333;line-height:1.3}
 .piada b{color:#b3261e;text-transform:uppercase}
-.obrig{position:absolute;right:3cqw;top:3cqw;z-index:2;transform:rotate(12deg);font:900 2cqw/1 var(--tela);letter-spacing:.06em;text-transform:uppercase;color:#c0201b;border:.4cqw double #c0201b;padding:.5cqw 1cqw;mix-blend-mode:multiply;animation:carimboObr .35s .25s cubic-bezier(.3,1.6,.5,1) both}
+.obrig{position:absolute;right:5.29cqw;top:5.29cqw;z-index:2;transform:rotate(12deg);font:900 3.53cqw/1 var(--tela);letter-spacing:.06em;text-transform:uppercase;color:#c0201b;border:0.71cqw double #c0201b;padding:0.88cqw 1.76cqw;mix-blend-mode:multiply;animation:carimboObr .35s .25s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes carimboObr{from{transform:rotate(12deg) scale(3);opacity:0}}
-.meio.politica{flex-direction:row;gap:2.4cqw;text-align:left}
-.meio.politica .grande{font-size:3.4cqw;line-height:1.1}
+.meio.politica{flex-direction:row;gap:4.23cqw;text-align:left}
+.meio.politica .grande{font-size:6cqw;line-height:1.1}
 .meio.politica .media{color:#b3261e}
-.bandeira{width:17cqw;height:auto;flex:none;border:.2cqw solid #222;transform-origin:0 50%;animation:tremula 1.6s ease-in-out infinite, entraBand .5s cubic-bezier(.2,1.4,.4,1)}
+.bandeira{width:30cqw;height:auto;flex:none;border:0.35cqw solid #222;transform-origin:0 50%;animation:tremula 1.6s ease-in-out infinite, entraBand .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes tremula{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-2deg) scaleX(.97)}}
-@keyframes entraBand{from{opacity:0;translate:-4cqw 0}}
-.fim{font:700 17cqw/1 var(--tela);color:#8e9089;letter-spacing:.04em;animation:fimIn .4s ease-out}
+@keyframes entraBand{from{opacity:0;translate:-7.06cqw 0}}
+.fim{font:700 30cqw/1 var(--tela);color:#8e9089;letter-spacing:.04em;animation:fimIn .4s ease-out}
 @keyframes fimIn{from{transform:scale(.6);opacity:0}}
-.votou-foto{width:13cqw;height:13cqw;border-radius:50%;border:.3cqw solid #222;filter:grayscale(1) contrast(1.15);object-fit:cover;background:#ddd;animation:miniIn .4s cubic-bezier(.2,1.3,.4,1)}
-.view .acoes{display:flex;gap:1.2cqw;margin-top:.6cqw}
-.view .acoes button{font:700 1.8cqw/1 var(--tela);padding:1.1cqw 2cqw;border-radius:.6cqw;border:.2cqw solid #222;background:#fff;color:#111;cursor:pointer}
+.votou-foto{width:22.94cqw;height:22.94cqw;border-radius:50%;border:0.53cqw solid #222;filter:grayscale(1) contrast(1.15);object-fit:cover;background:#ddd;animation:miniIn .4s cubic-bezier(.2,1.3,.4,1)}
+.view .acoes{display:flex;gap:2.12cqw;margin-top:1.06cqw}
+.view .acoes button{font:700 3.18cqw/1 var(--tela);padding:1.94cqw 3.53cqw;border-radius:1.06cqw;border:0.35cqw solid #222;background:#fff;color:#111;cursor:pointer}
 .view .acoes button.pri{background:#111;color:#fff}
-.selo{width:10cqw;height:10cqw;color:#7d7f78}
-.relogio-grande{font:700 4.2cqw/1 var(--tela);font-variant-numeric:tabular-nums}
-.aviso-voto{position:absolute;right:2cqw;top:1.8cqw;font-size:1.4cqw;font-weight:700;color:#1d5e33;background:#d9efdf;border:.2cqw solid #1d5e33;border-radius:.6cqw;padding:.4cqw .9cqw}
+.selo{width:17.65cqw;height:17.65cqw;color:#7d7f78}
+.relogio-grande{font:700 7.41cqw/1 var(--tela);font-variant-numeric:tabular-nums}
+.aviso-voto{position:absolute;right:3.53cqw;top:3.18cqw;font-size:2.47cqw;font-weight:700;color:#1d5e33;background:#d9efdf;border:0.35cqw solid #1d5e33;border-radius:1.06cqw;padding:0.71cqw 1.59cqw}
 .cand .aviso-voto{display:none}
-.alerta{position:absolute;left:50%;bottom:8cqw;transform:translateX(-50%);width:88%;z-index:3;background:#111;color:#fff;font:700 1.9cqw/1.3 var(--tela);text-align:center;padding:1.2cqw 1.6cqw;border-radius:.8cqw;animation:alertaIn .25s cubic-bezier(.2,1.4,.4,1)}
+.alerta{position:absolute;left:50%;bottom:14.12cqw;transform:translateX(-50%);width:88%;z-index:3;background:#111;color:#fff;font:700 3.35cqw/1.3 var(--tela);text-align:center;padding:2.12cqw 2.82cqw;border-radius:1.41cqw;animation:alertaIn .25s cubic-bezier(.2,1.4,.4,1)}
 @keyframes alertaIn{from{transform:translate(-50%, 30%);opacity:0}}
 
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:60;background:var(--ink);border:2px solid var(--chalk);padding:10px 18px;border-radius:6px;font-weight:700;font-size:19px;text-align:center;max-width:calc(100% - 32px);pointer-events:none;animation:fade .2s}
@@ -278,11 +311,18 @@ button{font:inherit;color:inherit}
 <body>
 
 <div id="girar" role="alert">
-  <div class="fone" aria-hidden="true"></div>
-  <h2>Gire o celular</h2>
-  <p>A Eleição Gatuno roda deitada, com a tela na horizontal. Destrave a rotação se precisar.</p>
+  <div class="fone" id="girarFone" aria-hidden="true"></div>
+  <h2 id="girarTit">Gire o celular</h2>
+  <p id="girarTxt">A abertura passa com a tela deitada. Destrave a rotação se precisar.</p>
   <button class="btn big" id="girarCheia" type="button" hidden>Tela cheia e deitar ⛶</button>
-  <p class="dica-ios" id="dicaIos" hidden>No iPhone, pra abrir em tela cheia: toque em <b>Compartilhar</b> <span aria-hidden="true">⬆️</span> e depois em <b>Adicionar à Tela de Início</b>. Abra a Eleição pelo ícone.</p>
+</div>
+
+<div id="deslize" aria-live="polite">
+  <div class="seta" aria-hidden="true">▲</div>
+  <div class="mao" aria-hidden="true">☝️</div>
+  <h2>Deslize o dedo pra cima</h2>
+  <p>Assim o Safari esconde as barras e a eleição fica em tela cheia.</p>
+  <button class="link" id="deslizeIgnorar" type="button">Continuar com as barras</button>
 </div>
 
 <div id="carregando"><span>Abrindo a urna…</span></div>
@@ -368,7 +408,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '
 const telas = ['#portao', '#video', '#inicio', '#cabine'];
 // estado da urna (views: vazio | cand | erro | branco | gravando | fim | votou | lacrada)
 const U = { dig:'', view:'vazio', idx:-1, dir:1, radar:null, raf:0, alertaT:0, digitando:0 };
-function mostrar(id){ telas.forEach(t => $(t).hidden = t !== id); }
+function mostrar(id){ telas.forEach(t => $(t).hidden = t !== id); window.aplicarOrientacao?.(); window.checarBarras?.(); }
 let toastT = 0;
 function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
 
@@ -388,7 +428,24 @@ const ehIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform 
 const instalado = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
 const emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 let querCheia = true, pedindo = false;
-function deitar(){ try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch(e){} }
+// vídeo e início: deitado. Cabine: em pé. Só pede pra girar no celular (tablet e computador ficam livres).
+const ehCelular = ehToque && Math.min(screen.width, screen.height) < 600;
+const telaAtual = () => ['#portao', '#video', '#inicio', '#cabine'].find(t => !$(t).hidden) || '#inicio';
+const querEmPe = () => telaAtual() === '#cabine';
+function deitar(){ try { screen.orientation?.lock?.(querEmPe() ? 'portrait' : 'landscape').catch(() => {}); } catch(e){} }
+function aplicarOrientacao(){
+  const empe = querEmPe(), retrato = innerHeight > innerWidth;
+  const pedir = ehCelular && (empe ? !retrato : retrato);
+  $('#girar').classList.toggle('on', pedir);
+  $('#girarFone').classList.toggle('empe', empe);
+  $('#girarTit').textContent = empe ? 'Vire o celular em pé' : 'Gire o celular';
+  $('#girarTxt').textContent = empe ? 'A cabine de votação é na vertical: a urna fica em pé, com a tela em cima e o teclado embaixo.'
+                                    : 'A abertura e a tela inicial são na horizontal. Destrave a rotação se precisar.';
+  $('#girarCheia').textContent = empe ? 'Tela cheia em pé ⛶' : 'Tela cheia e deitar ⛶';
+  if (emCheia()) deitar();
+}
+['resize', 'orientationchange'].forEach(ev => addEventListener(ev, aplicarOrientacao));
+window.aplicarOrientacao = aplicarOrientacao;
 async function telaCheia(forcar = false){
   if ((!querCheia && !forcar) || instalado || !podeCheia || emCheia() || pedindo) return deitar();
   pedindo = true;
@@ -410,7 +467,37 @@ syncCheia();
 // aviso de girar: no Android, o botão entra em tela cheia e já deita a tela sozinho
 $('#girarCheia').hidden = !podeCheia || instalado;
 $('#girarCheia').addEventListener('click', () => { querCheia = true; telaCheia(true); });
-$('#dicaIos').hidden = !(ehIOS && !podeCheia && !instalado);
+
+/* iPhone: sem tela cheia pra páginas. Com o celular deitado, o Safari esconde as barras quando a
+   página rola; então a página ganha uma rolagem curta, mostramos "deslize pra cima" e, depois que
+   as barras somem, a rolagem fica travada pra elas não voltarem sem querer. */
+const modoIOS = ehIOS && !podeCheia && !instalado;
+let iosIgnorar = false;
+let curtoMax = Math.min(screen.width, screen.height);   // lado curto da tela (o iPhone não muda screen ao girar; outros navegadores podem mudar)
+function barrasEscondidas(){
+  curtoMax = Math.max(curtoMax, Math.min(screen.width, screen.height));
+  const curto = curtoMax, h = window.visualViewport?.height || innerHeight;
+  return h >= curto*.9;
+}
+function checarBarras(){
+  if (!modoIOS) return;
+  const deitado = innerWidth > innerHeight;
+  DOC.classList.toggle('barras', deitado && !querEmPe() && !iosIgnorar && !barrasEscondidas());
+}
+window.checarBarras = checarBarras;
+if (modoIOS){
+  DOC.classList.add('ios-rolagem');
+  scrollTo(0, 0);
+  ['resize', 'scroll', 'orientationchange'].forEach(ev => addEventListener(ev, checarBarras, { passive:true }));
+  window.visualViewport?.addEventListener('resize', checarBarras);
+  setInterval(checarBarras, 600);
+  // com as barras escondidas, só o comprovante rola; o resto não deixa a página voltar
+  document.addEventListener('touchmove', e => {
+    if (DOC.classList.contains('barras') || e.target.closest('.recibo')) return;
+    e.preventDefault();
+  }, { passive:false });
+  $('#deslizeIgnorar').addEventListener('click', () => { iosIgnorar = true; checarBarras(); });
+}
 if (podeCheia && ehToque && !instalado) $('#toqueTxt').textContent = 'Toque para começar em tela cheia ▸';
 
 /* ---------- dados ---------- */
@@ -423,8 +510,9 @@ store.onMeuVoto(v => { meuVoto = v || null; if (!$('#meuVoto').hidden) abrirMeuV
 
 function tick(){
   const agora = store.agora(), novo = estado(cfg, agora);
-  const txt = novo === 'aberta' ? `Votação aberta · encerra em <b>${relogio(cfg.encerraEm - agora)}</b>`
-            : novo === 'encerrada' ? 'Gatunagem encerrada' : 'Urna lacrada · aguardando abertura';
+  const txt = novo === 'aberta' ? `<span class="longo">Votação aberta · encerra em</span><span class="curto">Encerra em</span> <b>${relogio(cfg.encerraEm - agora)}</b>`
+            : novo === 'encerrada' ? '<span class="longo">Gatunagem encerrada</span><span class="curto">Encerrada</span>'
+            : '<span class="longo">Urna lacrada · aguardando abertura</span><span class="curto">Urna lacrada</span>';
   document.querySelectorAll('[data-status]').forEach(el => { el.className = 'chip ' + novo; if (el.innerHTML !== txt) el.innerHTML = txt; });
   document.querySelectorAll('[data-relogio]').forEach(el => el.textContent = novo === 'aberta' ? relogio(cfg.encerraEm - agora) : '00:00');
   if (novo !== est){
@@ -441,7 +529,8 @@ setInterval(tick, 250);
 
 /* ---------- abertura (vídeo) ---------- */
 const vid = $('#vid');
-const videoNativo = ehIOS && !podeCheia && !instalado && !!vid.webkitEnterFullscreen;
+// iPhone que ficou com as barras: o vídeo abre no player de tela cheia do próprio iPhone
+const videoNativo = () => modoIOS && !barrasEscondidas() && !!vid.webkitEnterFullscreen;
 function irInicio(){
   vid.pause();
   if (vid.webkitDisplayingFullscreen) try { vid.webkitExitFullscreen(); } catch(e){}
@@ -449,7 +538,7 @@ function irInicio(){
 }
 function tocarVideo(){
   mostrar('#video'); vid.currentTime = 0; vid.muted = estaMudo();
-  vid.play().then(() => { if (videoNativo) try { vid.webkitEnterFullscreen(); } catch(e){} })
+  vid.play().then(() => { if (videoNativo()) try { vid.webkitEnterFullscreen(); } catch(e){} })
      .catch(() => { vid.muted = true; vid.play().catch(irInicio); });
 }
 // fechou o player do iPhone: vai pro início
@@ -608,7 +697,7 @@ function caixas(){
 // até 10 na urna: 5 por linha; com mais gente, duas linhas mais apertadas
 function galeriaEstilo(){
   const n = NA_URNA.length, cols = n <= 10 ? 5 : Math.ceil(n/2);
-  return `--cols:${cols};--av:${Math.min(5.4, 44/cols).toFixed(2)}cqw;--fs:${Math.min(1.3, 9.4/cols).toFixed(2)}cqw`;
+  return `--cols:${cols};--av:${Math.min(9.5, 77.6/cols).toFixed(2)}cqw;--fs:${Math.min(2.3, 16.6/cols).toFixed(2)}cqw`;
 }
 const instrucoes = () => `<div class="instr">Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto</div>`;
 const navBtns = () => `<div class="nav"><button type="button" data-nav="-1" aria-label="Gatuno anterior">◀</button><button type="button" data-nav="1" aria-label="Próximo gatuno">▶</button></div>`;
@@ -628,7 +717,7 @@ function render(){
       h = `<div class="view cand">
         <div class="cab">${cabecalho()}</div>
         <div class="info">${caixas()}
-          <dl class="campos"><dt>Nome:</dt><dd class="nm">${esc(c.nome)}</dd><dt>Partido:</dt><dd>${PARTIDO.sigla}</dd></dl>
+          <dl class="campos"><dt>Nome:</dt><dd class="nm${c.nome.length > 8 ? ' longo' : ''}">${esc(c.nome)}</dd><dt>Partido:</dt><dd>${PARTIDO.sigla}</dd></dl>
           ${c.confiscado ? `<p class="confisc-msg">Candidatura confiscada pela Justiça Gatuna: ele ensinou a gatunagem pra todo mundo.</p>` : `<p class="slogan">“${esc(c.titulo)}”</p>`}
         </div>
         <div class="radar"><div class="tit">Ficha técnica</div>${radarSVG()}</div>

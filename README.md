@@ -20,7 +20,7 @@ Escolha um dos atletas e tente ganhar um ponto. Só um. Ele sempre rouba.
 **Votar:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/
 **Auditoria e telão:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/auditoria.html
 
-Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**. Roda com o celular deitado (paisagem).
+Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**. A abertura e a tela inicial são com o celular deitado; a cabine é em pé (urna vertical). No iPhone, um "deslize pra cima" esconde as barras do Safari nas telas deitadas; no Android, o primeiro toque entra em tela cheia.
 
 - **Eleitor:** vê o vídeo de abertura, a capa, entra na cabine e vota na urna (teclado, BRANCO, CORRIGE, CONFIRMA e os sons de urna). Cada aparelho tem um voto, que pode trocar até a votação acabar. "Conferir meu voto" mostra o comprovante.
 - **Números na urna:** 01 em diante na ordem da lista (Moucherek é o **24**, Sandro fica com o último). Partido: **MIOUT**.
