@@ -15,6 +15,42 @@ Escolha um dos atletas e tente ganhar um ponto. Só um. Ele sempre rouba.
 - `sprites/`: caricaturas recortadas (corpo inteiro e rosto) e a logo.
 - `img/`: arquivos originais das caricaturas e da logo.
 
+## Eleição Gatuno 2026 🗳️
+
+**Votar:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/
+**Auditoria e telão:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/auditoria.html
+
+Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**. Roda com o celular deitado (paisagem).
+
+- **Eleitor:** vê o vídeo de abertura, a capa, entra na cabine e vota na urna (teclado, BRANCO, CORRIGE, CONFIRMA e os sons de urna). Cada aparelho tem um voto, que pode trocar até a votação acabar. "Conferir meu voto" mostra o comprovante.
+- **Sandro** aparece na urna com a candidatura **CONFISCADA**: não dá pra votar nele.
+- **Auditoria** (`admin_gatuno` / `gatunoprime`): abre a votação pelo tempo escolhido, prorroga ou encerra, acompanha a apuração ao vivo e comanda o telão.
+- **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa e confete.
+
+### Colocar no ar com votos de verdade (Firebase)
+Sem Firebase, o módulo roda em **modo demonstração**: os votos ficam só no navegador, bom pra ensaiar.
+
+1. Crie um projeto em https://console.firebase.google.com (plano gratuito Spark).
+2. **Authentication > Método de login**: ative **Anônimo** e **E-mail/senha**.
+3. **Authentication > Usuários > Adicionar usuário**: e-mail `admin_gatuno@gatunoprime.app`, senha `gatunoprime`.
+4. **Realtime Database > Criar banco** (qualquer região). Na aba **Regras**, cole o conteúdo de `firebase/database.rules.json` e publique.
+5. **Configurações do projeto > Seus apps > Web (`</>`)**: registre o app e copie o objeto `firebaseConfig` (precisa ter `databaseURL`).
+6. Cole esse objeto em `eleicao/config.js`, no lugar de `firebase: null`.
+7. Em **Authentication > Configurações > Domínios autorizados**, confira se `alyssonmsa.github.io` está na lista.
+
+### Vídeo e capa
+Coloque os arquivos em `eleicao/media/` e aponte em `eleicao/config.js`:
+- `midia.video`: vídeo de abertura (MP4 H.264, de preferência até ~30 MB).
+- `midia.capa`: foto do Sandro com todos. Sem ela, a capa é uma montagem com as caricaturas.
+- `midia.somTecla` / `midia.somConfirma`: gravações opcionais dos sons da urna (sem elas, os sons são sintetizados).
+
+### Arquivos do módulo
+- `eleicao/index.html`: urna do eleitor.
+- `eleicao/auditoria.html`: login, controle da votação, apuração e telão.
+- `eleicao/dados.js`: candidatos, números na urna e atributos (os mesmos do jogo de tênis).
+- `eleicao/config.js`: Firebase, login da auditoria e mídia.
+- `firebase/database.rules.json`: regras de segurança (só vota com a urna aberta, cada um no próprio voto, só a auditoria lê os votos).
+
 ## Editar atletas
 No começo do script em `index.html`:
 - `GATUNOS`: nome, slogan, cor, roubos favoritos e falas de cada atleta.

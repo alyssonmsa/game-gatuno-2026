@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "eleicao": {
+      "config": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'admin_gatuno@gatunoprime.app'",
+        ".validate": "newData.hasChildren(['status', 'encerraEm']) && newData.child('status').val().matches(/^(fechada|aberta|encerrada)$/) && newData.child('encerraEm').isNumber()"
+      },
+      "revelacao": {
+        ".read": "auth != null && auth.token.email == 'admin_gatuno@gatunoprime.app'",
+        ".write": "auth != null && auth.token.email == 'admin_gatuno@gatunoprime.app'"
+      },
+      "votos": {
+        ".read": "auth != null && auth.token.email == 'admin_gatuno@gatunoprime.app'",
+        ".write": "auth != null && auth.token.email == 'admin_gatuno@gatunoprime.app'",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && newData.exists() && root.child('eleicao/config/status').val() == 'aberta' && now < root.child('eleicao/config/encerraEm').val()",
+          ".validate": "newData.hasChildren(['c', 't']) && newData.child('c').isString() && newData.child('c').val().matches(/^(afonso|bodo|ezon|luciano|moucherek|neskau|patrick|ricardo)$/) && newData.child('t').isNumber()",
+          "$outro": { ".validate": "$outro == 'c' || $outro == 't'" }
+        }
+      }
+    }
+  }
+}

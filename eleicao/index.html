@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181a">
+<meta name="description" content="Eleição Gatuno 2026: vote no Gatuno do Ano na urna da Justiça Gatuna. ATP – Amigos Tênis Prime.">
+<meta property="og:title" content="Eleição Gatuno 2026">
+<meta property="og:description" content="Entre na cabine e vote no Gatuno do Ano. Justiça Gatuna.">
+<meta property="og:image" content="https://alyssonmsa.github.io/game-gatuno-2026/sprites/logo.png">
+<meta property="og:url" content="https://alyssonmsa.github.io/game-gatuno-2026/eleicao/">
+<link rel="icon" href="../sprites/logo.png">
+<link rel="apple-touch-icon" href="../sprites/logo.png">
+<title>Eleição Gatuno 2026 · Justiça Gatuna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<style>
+/* Visual: noite de clube do jogo (verde, giz, bola) por fora; por dentro da cabine, urna bege com tela clara e teclado preto. */
+:root{
+  --night:#0f2219; --board:#13291d; --fence:#1c3a2a; --chalk:#f6efe3; --ball:#e2f04a; --alarm:#ff4f3a; --ok:#5fd38a; --ink:#0b1711; --muted:#a9bfae; --clay:#c4623a;
+  --urna:#e4dfd1; --urna2:#cfc9b8; --lcd:#eef0ea; --lcdInk:#161616; --key:#1d1d1f; --verde:#17a34a; --laranja:#ef7d22;
+  --display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --body:'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --tela:Arial, Helvetica, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#16181a;color:var(--chalk);font:18px/1.3 var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.tela{position:fixed;inset:0;overflow:hidden}
+.btn{font-family:var(--display);font-size:16px;border:0;border-radius:6px;padding:12px 18px;background:var(--chalk);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.btn.big{font-size:18px;padding:14px 22px;background:var(--ball)}
+.btn.ghost{background:rgba(0,0,0,.35);color:var(--chalk);box-shadow:inset 0 0 0 2px var(--chalk)}
+.link{background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--chalk);font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:var(--chalk);font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.6);border:2px solid var(--muted);font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.chip.aberta{border-color:var(--ok)}
+.chip.aberta::before{background:var(--ok);animation:pisca 1.2s ease-in-out infinite}
+.chip.encerrada{border-color:var(--alarm)}
+.chip.encerrada::before{background:var(--alarm)}
+.chip b{font-family:var(--display);font-weight:400;font-variant-numeric:tabular-nums;color:var(--ball);letter-spacing:0}
+@keyframes pisca{50%{opacity:.25}}
+
+/* ---------- gire o celular ---------- */
+#girar{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 40%, #1f3d2c, #0b1711)}
+@media (orientation: portrait){ #girar{display:flex} }
+.fone{width:74px;height:124px;border:5px solid var(--chalk);border-radius:14px;position:relative;animation:gira 2.4s cubic-bezier(.6,0,.3,1) infinite}
+.fone::after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;border-radius:2px;background:var(--chalk);transform:translateX(-50%)}
+.fone::before{content:"🐱";position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+@keyframes gira{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+#girar h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+#girar p{margin:0;max-width:30ch;color:var(--muted);font-size:19px;font-weight:600}
+
+/* ---------- portão (toque pra começar, libera som e tela cheia) ---------- */
+#portao{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;background:radial-gradient(circle at 50% 45%, #24452f, #0b1711 75%)}
+#portao img{width:min(26vh,130px);border-radius:50%;border:4px solid var(--ball)}
+#portao .titulo{font-family:var(--display);font-size:clamp(26px,6vw,44px);line-height:1;text-align:center}
+#portao .titulo em{font-style:normal;color:var(--ball)}
+#portao .toque{font-family:'Bangers', var(--display);font-size:22px;letter-spacing:.08em;animation:pisca 1.2s steps(2) infinite}
+
+/* ---------- vídeo ---------- */
+#video{background:#000}
+#video video{width:100%;height:100%;object-fit:contain;background:#000}
+#video .pular{position:absolute;top:max(12px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));font-family:'Bangers', var(--display);font-size:20px;letter-spacing:.05em;padding:5px 16px;border-radius:999px;border:3px solid #fff;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+#video .som{position:absolute;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));}
+
+/* ---------- início ---------- */
+#inicio{background:#0b1711}
+#capa{position:absolute;inset:0;isolation:isolate}
+.capa-fundo{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
+.capa-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:capaIn 1s ease-out}
+@keyframes capaIn{from{opacity:0;transform:scale(1.04)}}
+/* sem a foto: montagem com as caricaturas, Sandro no meio */
+.montagem{position:absolute;inset:0;overflow:hidden;background:#ffcf2e}
+.montagem .raios{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 60%, #ffb000 0deg 6deg, #ffd84a 6deg 14deg);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.montagem .turma{position:absolute;left:0;right:0;bottom:0;height:74%;display:flex;justify-content:center;align-items:flex-end}
+.montagem .turma img{height:72%;margin:0 -1.6%;object-fit:contain;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(5px 5px 0 var(--ink));animation:sobe .7s cubic-bezier(.2,1.5,.4,1) both, balanca 3s ease-in-out infinite}
+.montagem .turma img.sandro{height:100%;z-index:2;margin:0 -1%}
+@keyframes sobe{from{transform:translateY(80%)}}
+@keyframes balanca{50%{translate:0 -2.5%}}
+.montagem .faixa{position:absolute;top:17%;left:50%;transform:translateX(-50%) rotate(-3deg);font-family:'Bangers', var(--display);font-size:clamp(28px,7vh,54px);letter-spacing:.04em;color:#fff;background:#d6202f;border:4px solid var(--ink);padding:2px 18px;box-shadow:5px 5px 0 var(--ink);white-space:nowrap;z-index:3}
+.inicio-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left))}
+.inicio-ui > *{pointer-events:auto}
+.inicio-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.marca{display:flex;align-items:center;gap:10px;background:rgba(11,23,17,.72);padding:5px 14px 5px 5px;border-radius:999px}
+.marca img{width:40px;height:40px;border-radius:50%;border:2px solid var(--ball)}
+.marca span{font-family:var(--display);font-size:15px;line-height:1.05}
+.marca small{display:block;font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ball);text-transform:uppercase}
+.top-dir{display:flex;gap:8px;align-items:center}
+.inicio-base{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 -14px -10px;padding-bottom:max(12px, env(safe-area-inset-bottom));background:linear-gradient(transparent, rgba(5,10,8,.88) 45%)}
+.inicio-base .acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.inicio-base .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.demo{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--ball);padding:3px 10px;border-radius:4px}
+
+/* ---------- comprovante (meu voto) ---------- */
+#meuVoto{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.65);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.recibo{position:relative;width:min(560px, 100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fbf8ef;color:#1a1a1a;font-family:'Courier New', Courier, monospace;padding:16px 20px 18px;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:imprime .5s cubic-bezier(.2,1,.3,1);
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0/14px 100% repeat-x}
+@keyframes imprime{from{transform:translateY(-30px);clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.recibo h3{margin:0;font-size:16px;letter-spacing:.12em;text-align:center}
+.recibo .sub{margin:2px 0 10px;text-align:center;font-size:13px}
+.recibo hr{border:0;border-top:2px dashed #999;margin:10px 0}
+.recibo .linha{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.recibo .foto{width:92px;height:110px;background:#e6e6e6;border:2px solid #1a1a1a;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.recibo .foto img{height:96%;filter:grayscale(1) contrast(1.15)}
+.recibo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:15px}
+.recibo dt{font-weight:700}
+.recibo dd{margin:0}
+.recibo .nome{font-size:22px;font-weight:700;text-transform:uppercase}
+.recibo .aviso{margin:0;font-size:14px;text-align:center}
+.recibo .acoes{display:flex;justify-content:center;gap:10px;margin-top:12px;font-family:var(--body)}
+.recibo .acoes .btn{font-size:15px}
+.recibo .acoes .btn.ghost{color:#1a1a1a;box-shadow:inset 0 0 0 2px #1a1a1a;background:transparent}
+
+/* ---------- cabine ---------- */
+#cabine{background:radial-gradient(ellipse at 50% 0%, #4a4f55 0%, #26292c 60%, #1a1c1e 100%);display:flex;flex-direction:column}
+.cab-top{flex:none;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));padding-top:env(safe-area-inset-top)}
+.cab-top .secao{font-weight:800;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#c9ccd0;text-align:center;line-height:1.1}
+.cab-top .secao b{display:block;font-family:var(--display);font-weight:400;letter-spacing:.04em;font-size:15px;color:#fff}
+.cab-top .dir{display:flex;gap:8px;align-items:center}
+.cab-top .btn{font-size:14px;padding:7px 12px;white-space:nowrap}
+@media (max-width: 800px){ .cab-top .secao{display:none} }
+.cab-palco{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:4px 10px max(8px, env(safe-area-inset-bottom))}
+/* biombo de papelão da cabine atrás da urna */
+.biombo{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(98vw, calc((100dvh - 46px)*2.6));height:calc(100% - 4px);pointer-events:none}
+.biombo::before{content:"";position:absolute;inset:0 9%;background:linear-gradient(180deg, #d9d7d0, #b9b6ad);border-radius:8px 8px 0 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.4)}
+.biombo::after{content:"JUSTIÇA GATUNA";position:absolute;top:2.5%;left:50%;transform:translateX(-50%);font:800 clamp(10px,1.6vw,15px)/1 var(--tela);letter-spacing:.35em;color:#6c6a63}
+.biombo i{position:absolute;top:4%;bottom:0;width:10%;background:linear-gradient(90deg, #a9a69d, #c7c4bb)}
+.biombo i:first-child{left:0;clip-path:polygon(0 8%, 100% 0, 100% 100%, 0 100%)}
+.biombo i:last-child{right:0;clip-path:polygon(0 0, 100% 8%, 100% 100%, 0 100%);background:linear-gradient(270deg, #a9a69d, #c7c4bb)}
+
+/* urna: tudo escala com a largura dela (cqw) */
+.urna{position:relative;z-index:1;width:min(94vw, calc((100dvh - 64px)*2.05));aspect-ratio:2.05;container-type:inline-size}
+.urna-corpo{position:absolute;inset:0;display:grid;grid-template-columns:62% 1fr;gap:2.2cqw;padding:2cqw 2.2cqw 2.4cqw;border-radius:2.2cqw;background:linear-gradient(180deg, #ebe6d8 0%, var(--urna) 60%, var(--urna2) 100%);box-shadow:0 1.2cqw 0 #a9a392, 0 2.4cqw 3cqw rgba(0,0,0,.55), inset 0 .3cqw 0 rgba(255,255,255,.6)}
+.moldura{background:#3b3e42;border-radius:1.4cqw;padding:1.3cqw;box-shadow:inset 0 .3cqw .8cqw rgba(0,0,0,.6)}
+.lcd{position:relative;height:100%;background:var(--lcd);color:var(--lcdInk);border-radius:.5cqw;overflow:hidden;font-family:var(--tela);touch-action:pan-y}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px)}
+.painel{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
+.jg{display:flex;align-items:center;justify-content:center;gap:1.2cqw;height:7cqw;color:#2a2a2a;border-bottom:.25cqw solid #b7b09d}
+.jg svg{width:5.4cqw;height:5.4cqw;color:#2a2a2a}
+.jg span{font:900 2.5cqw/1 Georgia, 'Times New Roman', serif;letter-spacing:.06em}
+.teclado{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.1cqw 1.4cqw;padding:0 1.6cqw;background:#2b2c2e;border-radius:1cqw;padding:1.4cqw 2cqw;box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.6)}
+.tecla{position:relative;border:0;border-radius:.8cqw;background:linear-gradient(180deg, #333436, var(--key));color:#fff;font:700 3.4cqw/1 var(--tela);cursor:pointer;box-shadow:0 .5cqw 0 #000, inset 0 .2cqw 0 rgba(255,255,255,.12);transition:transform .05s, box-shadow .05s}
+.tecla::after{content:"";position:absolute;right:.9cqw;top:.9cqw;width:.5cqw;height:.5cqw;border-radius:50%;background:rgba(255,255,255,.35)}
+.tecla.zero{grid-column:2}
+.tecla:active,.tecla.on{transform:translateY(.4cqw);box-shadow:0 .1cqw 0 #000}
+.especiais{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1.2cqw;align-items:end}
+.especiais .tecla{font:800 1.75cqw/1 var(--tela);letter-spacing:.02em;color:#111;height:5.6cqw}
+.especiais .tecla::after{display:none}
+.t-branco{background:linear-gradient(180deg, #fff, #e8e8e8)!important}
+.t-corrige{background:linear-gradient(180deg, #ff9a45, var(--laranja))!important}
+.t-confirma{background:linear-gradient(180deg, #2ec267, var(--verde))!important;height:7.2cqw!important}
+.urna.travada .teclado,.urna.travada .especiais{filter:saturate(.4) brightness(.85)}
+
+/* telas da urna (dentro do LCD) */
+.view{position:absolute;inset:0;padding:2cqw 2.4cqw 0;display:flex;flex-direction:column;animation:viewIn .25s ease-out}
+@keyframes viewIn{from{opacity:0}}
+.seuvoto{font-size:1.7cqw;font-weight:700;letter-spacing:.02em}
+.cargo{font-size:3cqw;font-weight:700;margin:.4cqw 0 .8cqw 6cqw;white-space:nowrap}
+.numero{display:flex;align-items:center;gap:1cqw;font-size:1.9cqw}
+.caixas{display:flex;gap:.7cqw}
+.caixa{width:3.6cqw;height:4.6cqw;border:.2cqw solid #222;display:grid;place-items:center;font-size:3.6cqw;font-weight:700;background:#fff}
+.caixa.cursor{animation:cursor 1s steps(2) infinite}
+@keyframes cursor{50%{background:#222}}
+.caixa.dig{animation:digIn .15s ease-out}
+@keyframes digIn{from{transform:scale(1.25)}}
+.dica{margin-top:auto;padding:1cqw 0 1.4cqw;font-size:1.55cqw;color:#444;border-top:.2cqw solid #222;display:flex;justify-content:space-between;align-items:center;gap:1cqw}
+.dica b{color:#111}
+.galeria{display:grid;grid-template-columns:repeat(5,1fr);gap:.4cqw 1cqw;margin-top:1cqw}
+.mini{display:flex;flex-direction:column;align-items:center;gap:.3cqw;background:none;border:0;padding:.3cqw;border-radius:.6cqw;cursor:pointer;font-family:var(--tela);color:#111}
+.mini:hover,.mini:focus-visible{background:#dfe2da}
+.mini img{width:5.4cqw;height:5.4cqw;border-radius:50%;border:.25cqw solid #222;background:#d8d8d8;filter:grayscale(1) contrast(1.1);object-fit:cover}
+.mini span{font-size:1.3cqw;font-weight:700;line-height:1.1;text-align:center}
+.mini.conf img{opacity:.55}
+.mini.conf span{color:#b3261e}
+.mini{animation:miniIn .35s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes miniIn{from{opacity:0;transform:translateY(1cqw) scale(.85)}}
+
+/* candidato */
+.cand{display:grid;grid-template-columns:minmax(0,1fr) 15.5cqw 13.5cqw;grid-template-rows:auto minmax(0,1fr) auto;column-gap:1.2cqw;padding-right:1.6cqw}
+.cand .cab{grid-column:1 / 3}
+.cand .foto{grid-column:3;grid-row:1 / 3}
+.cand .radar{grid-column:2;grid-row:2}
+.cand .info{display:flex;flex-direction:column;min-width:0}
+.cand .cargo{margin-left:4cqw}
+.campos{margin-top:1.2cqw;display:grid;grid-template-columns:auto 1fr;gap:.5cqw .8cqw;font-size:1.75cqw;align-items:baseline}
+.campos dt{white-space:nowrap}
+.campos dd{margin:0;font-weight:700;min-width:0}
+.campos .nm{font-size:2.4cqw;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.05}
+.slogan{margin:1cqw 0 0;font-size:1.45cqw;color:#444;font-style:italic;line-height:1.25}
+.radar{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.radar svg{width:100%;height:auto;overflow:visible}
+.radar .tit{font-size:1.35cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555;margin-bottom:.2cqw}
+.radar .grade{fill:none;stroke:#b9bcb4;stroke-width:.6}
+.radar .eixo{stroke:#c9ccc4;stroke-width:.5}
+.radar .area{fill:rgba(20,20,20,.22);stroke:#111;stroke-width:1.3;stroke-linejoin:round}
+.radar .pto{fill:#111}
+.radar text{font:700 7px Arial, sans-serif;fill:#222}
+.radar text.v{font-weight:400;fill:#555;font-size:6.2px}
+.foto{position:relative;align-self:stretch;margin:0 0 1.2cqw;border:.25cqw solid #222;background:linear-gradient(180deg, #f6f6f2, #d9dbd3);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.foto img{height:94%;max-width:96%;object-fit:contain;object-position:bottom;filter:grayscale(1) contrast(1.2) brightness(1.03);animation:fotoIn .45s cubic-bezier(.2,1,.3,1), respira 4s 0.45s ease-in-out infinite;transform-origin:50% 100%}
+.foto.esq img{animation-name:fotoInEsq, respira}
+@keyframes fotoIn{from{transform:translateX(60%);opacity:0}}
+@keyframes fotoInEsq{from{transform:translateX(-60%);opacity:0}}
+@keyframes respira{50%{transform:scale(1.025)}}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,255,255,.18), transparent 30%);pointer-events:none}
+.carimbo{position:absolute;left:50%;top:42%;z-index:2;transform:translate(-50%,-50%) rotate(-14deg);font:900 1.75cqw/1 var(--tela);letter-spacing:.04em;color:#c0201b;border:.45cqw double #c0201b;padding:.6cqw 1cqw;background:rgba(255,255,255,.55);text-transform:uppercase;animation:carimbo .35s .35s cubic-bezier(.3,1.6,.5,1) both;mix-blend-mode:multiply}
+@keyframes carimbo{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}}
+.cand .dica{grid-column:1 / -1}
+.instr{line-height:1.35}
+.nav{display:flex;gap:.8cqw}
+.nav button{width:4.6cqw;height:3.4cqw;border-radius:.6cqw;border:.2cqw solid #333;background:#fff;font:700 1.9cqw/1 var(--tela);cursor:pointer;color:#111}
+.nav button:active{background:#ddd}
+.confisc-msg{margin:1cqw 0 0;font-size:1.45cqw;font-weight:700;color:#b3261e;line-height:1.25}
+
+/* mensagens grandes */
+.centro{align-items:center;justify-content:center;text-align:center;gap:1.2cqw;padding-bottom:2cqw}
+.grande{font-size:5cqw;font-weight:700;letter-spacing:.02em}
+.media{font-size:2.6cqw;font-weight:700}
+.peq{font-size:1.8cqw;color:#333;max-width:42cqw;line-height:1.3}
+.nulo{animation:pisca 1s steps(2) infinite}
+.fim{font:700 17cqw/1 var(--tela);color:#8e9089;letter-spacing:.04em;animation:fimIn .4s ease-out}
+@keyframes fimIn{from{transform:scale(.6);opacity:0}}
+.votou-foto{width:13cqw;height:13cqw;border-radius:50%;border:.3cqw solid #222;filter:grayscale(1) contrast(1.15);object-fit:cover;background:#ddd;animation:miniIn .4s cubic-bezier(.2,1.3,.4,1)}
+.view .acoes{display:flex;gap:1.2cqw;margin-top:.6cqw}
+.view .acoes button{font:700 1.8cqw/1 var(--tela);padding:1.1cqw 2cqw;border-radius:.6cqw;border:.2cqw solid #222;background:#fff;color:#111;cursor:pointer}
+.view .acoes button.pri{background:#111;color:#fff}
+.selo{width:10cqw;height:10cqw;color:#7d7f78}
+.relogio-grande{font:700 4.2cqw/1 var(--tela);font-variant-numeric:tabular-nums}
+.aviso-voto{position:absolute;right:2cqw;top:1.8cqw;font-size:1.4cqw;font-weight:700;color:#1d5e33;background:#d9efdf;border:.2cqw solid #1d5e33;border-radius:.6cqw;padding:.4cqw .9cqw}
+.cand .aviso-voto{display:none}
+.alerta{position:absolute;left:50%;bottom:8cqw;transform:translateX(-50%);width:88%;z-index:3;background:#111;color:#fff;font:700 1.9cqw/1.3 var(--tela);text-align:center;padding:1.2cqw 1.6cqw;border-radius:.8cqw;animation:alertaIn .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes alertaIn{from{transform:translate(-50%, 30%);opacity:0}}
+
+#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:60;background:var(--ink);border:2px solid var(--chalk);padding:10px 18px;border-radius:6px;font-weight:700;font-size:19px;text-align:center;max-width:calc(100% - 32px);pointer-events:none;animation:fade .2s}
+#carregando{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b1711;font-family:var(--display);font-size:18px;letter-spacing:.06em}
+#carregando span{animation:pisca 1s steps(2) infinite}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="girar" role="alert">
+  <div class="fone" aria-hidden="true"></div>
+  <h2>Gire o celular</h2>
+  <p>A Eleição Gatuno roda deitada, com a tela na horizontal. Destrave a rotação se precisar.</p>
+</div>
+
+<div id="carregando"><span>Abrindo a urna…</span></div>
+
+<section id="portao" class="tela" hidden aria-label="Começar">
+  <img src="../sprites/logo.png" alt="ATP Amigos Tênis Prime">
+  <div class="titulo">ELEIÇÃO <em>GATUNO</em> 2026</div>
+  <div class="toque">Toque para começar ▸</div>
+</section>
+
+<section id="video" class="tela" hidden aria-label="Abertura">
+  <video id="vid" playsinline preload="auto"></video>
+  <button class="pular" id="pular" type="button">Pular ›</button>
+  <button class="icon-btn som sound-btn" type="button" aria-label="Desligar som">🔊</button>
+</section>
+
+<section id="inicio" class="tela" hidden aria-label="Início">
+  <div id="capa"></div>
+  <div class="inicio-ui">
+    <div class="inicio-top">
+      <div class="marca"><img src="../sprites/logo.png" alt=""><span><small>Justiça Gatuna</small>Eleição Gatuno 2026</span></div>
+      <div class="top-dir">
+        <span class="chip" data-status></span>
+        <button class="icon-btn sound-btn" type="button" aria-label="Desligar som">🔊</button>
+      </div>
+    </div>
+    <div class="inicio-base">
+      <div class="acoes">
+        <button class="btn big" id="entrar" type="button">Entrar na Cabine Eleitoral</button>
+        <button class="link" id="verVoto" type="button">Conferir meu voto</button>
+      </div>
+      <div class="links">
+        <span class="demo" id="demoTag" hidden title="Sem Firebase configurado: os votos ficam só neste aparelho">Modo demonstração</span>
+        <button class="link" id="rever" type="button" hidden>Rever abertura</button>
+        <a class="link" href="../">Jogo de tênis</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cabine" class="tela" hidden aria-label="Cabine eleitoral">
+  <div class="cab-top">
+    <button class="btn ghost" id="sair" type="button">‹ Sair</button>
+    <div class="secao">Zona Prime · Seção 2026<b>Cabine de votação</b></div>
+    <div class="dir">
+      <span class="chip" data-status></span>
+      <button class="icon-btn sound-btn" type="button" aria-label="Desligar som">🔊</button>
+    </div>
+  </div>
+  <div class="cab-palco">
+    <div class="biombo" aria-hidden="true"><i></i><i></i></div>
+    <div class="urna travada" id="urna">
+      <div class="urna-corpo">
+        <div class="moldura"><div class="lcd" id="lcd" aria-live="polite"></div></div>
+        <div class="painel">
+          <div class="jg"><span id="brasao"></span><span>JUSTIÇA GATUNA</span></div>
+          <div class="teclado" id="teclado"></div>
+          <div class="especiais">
+            <button class="tecla t-branco" type="button" data-k="branco">BRANCO</button>
+            <button class="tecla t-corrige" type="button" data-k="corrige">CORRIGE</button>
+            <button class="tecla t-confirma" type="button" data-k="confirma">CONFIRMA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="meuVoto" hidden role="dialog" aria-modal="true" aria-labelledby="mvTit"></div>
+<div id="toast" hidden></div>
+
+<script type="module">
+import CFG from './config.js';
+import { CARGO, PARTIDO, ATRIBUTOS, CANDIDATOS, NA_URNA, SANDRO, porId, porNumero, estado, relogio } from './dados.js';
+import { abrirStore, votoLocal } from './store.js';
+import { som, ac, setMudo, estaMudo } from './sons.js';
+import { BRASAO_SVG } from './gato.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const telas = ['#portao', '#video', '#inicio', '#cabine'];
+// estado da urna (views: vazio | cand | erro | branco | gravando | fim | votou | lacrada)
+const U = { dig:'', view:'vazio', idx:-1, dir:1, radar:null, raf:0, alertaT:0, digitando:0 };
+function mostrar(id){ telas.forEach(t => $(t).hidden = t !== id); }
+let toastT = 0;
+function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+
+/* ---------- som ---------- */
+function syncSom(){ document.querySelectorAll('.sound-btn').forEach(b => { b.textContent = estaMudo() ? '🔇' : '🔊'; b.setAttribute('aria-label', estaMudo() ? 'Ligar som' : 'Desligar som'); }); $('#vid').muted = estaMudo(); }
+document.querySelectorAll('.sound-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setMudo(!estaMudo()); syncSom(); }));
+syncSom();
+
+/* ---------- tela cheia e paisagem (Android; no iPhone fica só o aviso de girar) ---------- */
+async function telaCheia(){
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen && matchMedia('(pointer:coarse)').matches) await el.requestFullscreen({ navigationUI:'hide' });
+    if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+  } catch(e){}
+}
+
+/* ---------- dados ---------- */
+let store, cfg = null, meuVoto = votoLocal(), est = 'fechada';
+try { store = await abrirStore({ eleitor:true }); }
+catch(e){ console.error(e); $('#carregando').innerHTML = '<span>Não deu pra abrir a urna. Confira a internet e recarregue.</span>'; throw e; }
+$('#demoTag').hidden = store.modo !== 'demo';
+store.onConfig(c => { cfg = c; tick(); });
+store.onMeuVoto(v => { meuVoto = v || null; if (!$('#meuVoto').hidden) abrirMeuVoto(); if (!$('#cabine').hidden && U.view === 'vazio') render(); });
+
+function tick(){
+  const agora = store.agora(), novo = estado(cfg, agora);
+  const txt = novo === 'aberta' ? `Votação aberta · encerra em <b>${relogio(cfg.encerraEm - agora)}</b>`
+            : novo === 'encerrada' ? 'Gatunagem encerrada' : 'Urna lacrada · aguardando abertura';
+  document.querySelectorAll('[data-status]').forEach(el => { el.className = 'chip ' + novo; if (el.innerHTML !== txt) el.innerHTML = txt; });
+  document.querySelectorAll('[data-relogio]').forEach(el => el.textContent = novo === 'aberta' ? relogio(cfg.encerraEm - agora) : '00:00');
+  if (novo !== est){
+    const antes = est; est = novo;
+    $('#urna').classList.toggle('travada', est !== 'aberta');
+    if (!$('#cabine').hidden){
+      if (est !== 'aberta' && !['fim','votou','gravando'].includes(U.view)){ U.view = 'lacrada'; render(); }
+      if (est === 'aberta' && U.view === 'lacrada'){ zerar(); }
+      if (antes === 'aberta' && est === 'encerrada') toast('Gatunagem encerrada! A urna foi lacrada.', 3500);
+    }
+  }
+}
+setInterval(tick, 250);
+
+/* ---------- abertura (vídeo) ---------- */
+const vid = $('#vid');
+function irInicio(){ vid.pause(); mostrar('#inicio'); }
+function tocarVideo(){
+  mostrar('#video'); vid.currentTime = 0; vid.muted = estaMudo();
+  vid.play().catch(() => { vid.muted = true; vid.play().catch(irInicio); });
+}
+vid.addEventListener('ended', irInicio);
+vid.addEventListener('error', irInicio);
+$('#pular').addEventListener('click', irInicio);
+$('#portao').addEventListener('click', () => { ac(); telaCheia(); tocarVideo(); });
+$('#rever').addEventListener('click', () => { telaCheia(); tocarVideo(); });
+// pausa o vídeo enquanto o celular estiver em pé
+matchMedia('(orientation: portrait)').addEventListener('change', e => { if ($('#video').hidden) return; e.matches ? vid.pause() : vid.play().catch(() => {}); });
+
+/* ---------- capa ---------- */
+function montarCapa(){
+  const box = $('#capa');
+  if (CFG.midia?.capa){
+    box.innerHTML = `<div class="capa-fundo" style="background-image:url('${CFG.midia.capa}')"></div><img class="capa-img" src="${CFG.midia.capa}" alt="Sandro com todos os gatunos de 2026">`;
+    box.querySelector('img').addEventListener('error', () => { CFG.midia.capa = null; montarCapa(); });
+    return;
+  }
+  // montagem: metade dos gatunos de cada lado, Sandro no meio
+  const outros = CANDIDATOS.slice(), meio = Math.ceil(outros.length/2);
+  const ordem = [...outros.slice(0, meio), SANDRO, ...outros.slice(meio)];
+  box.innerHTML = `<div class="montagem"><div class="raios"></div><div class="faixa">ELEIÇÃO GATUNO 2026</div><div class="turma">${
+    ordem.map((c, i) => `<img class="${c.id === 'sandro' ? 'sandro' : ''}" src="${c.corpo}" alt="${esc(c.nome)}" style="animation-delay:${.08*Math.abs(i - meio)}s, ${i*.31}s">`).join('')
+  }</div></div>`;
+}
+montarCapa();
+
+/* ---------- comprovante: meu voto ---------- */
+function abrirMeuVoto(){
+  const box = $('#meuVoto'), c = meuVoto ? porId(meuVoto.c) : null;
+  const hora = meuVoto?.t ? new Date(meuVoto.t).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '';
+  const rodape = est === 'aberta' ? `Você pode trocar seu voto até o fim da gatunagem (faltam ${relogio(cfg.encerraEm - store.agora())}).`
+               : est === 'encerrada' ? 'Gatunagem encerrada. Esse é o seu voto final.' : 'A votação ainda não abriu.';
+  box.innerHTML = `<div class="recibo">
+    <h3 id="mvTit">JUSTIÇA GATUNA</h3>
+    <p class="sub">Eleição Gatuno 2026 · ${esc(CARGO)}<br>Comprovante de voto (só pra você)</p>
+    <hr>
+    ${c ? `<div class="linha"><div class="foto"><img src="${c.corpo}" alt=""></div><dl>
+        <dt>Nome</dt><dd class="nome">${esc(c.nome)}</dd>
+        <dt>Número</dt><dd>${c.numero}</dd>
+        <dt>Partido</dt><dd>${PARTIDO.sigla}</dd>
+        <dt>Registrado</dt><dd>${hora || '—'}</dd></dl></div>`
+       : `<p class="aviso" style="font-size:18px;font-weight:700">Você ainda não votou.</p>`}
+    <hr>
+    <p class="aviso">${rodape}</p>
+    <div class="acoes">
+      ${est === 'aberta' ? `<button class="btn big" type="button" data-a="cabine">${c ? 'Trocar meu voto' : 'Votar agora'}</button>` : ''}
+      <button class="btn ghost" type="button" data-a="fechar">Fechar</button>
+    </div></div>`;
+  box.hidden = false;
+  box.querySelector('[data-a="fechar"]').addEventListener('click', () => box.hidden = true);
+  box.querySelector('[data-a="cabine"]')?.addEventListener('click', () => { box.hidden = true; entrarCabine(); });
+}
+$('#verVoto').addEventListener('click', abrirMeuVoto);
+$('#meuVoto').addEventListener('click', e => { if (e.target.id === 'meuVoto') e.target.hidden = true; });
+
+/* =========================================================
+   URNA
+   views: vazio | cand | erro (número errado) | branco | gravando | fim | votou | lacrada
+   ========================================================= */
+$('#brasao').innerHTML = BRASAO_SVG;
+
+// teclado numérico: 1-9 e o 0 embaixo do 8, como na urna
+$('#teclado').innerHTML = [1,2,3,4,5,6,7,8,9,0].map(n => `<button class="tecla${n === 0 ? ' zero' : ''}" type="button" data-k="${n}" aria-label="${n}">${n}</button>`).join('');
+document.querySelectorAll('.tecla').forEach(b => b.addEventListener('click', () => tecla(b.dataset.k)));
+
+function piscarTecla(k){ const b = document.querySelector(`.tecla[data-k="${k}"]`); if (!b) return; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 110); }
+
+function tecla(k){
+  ac();
+  if (['gravando','fim'].includes(U.view)) return;
+  if (est !== 'aberta' || U.view === 'lacrada'){ som.erro(); return alerta(est === 'encerrada' ? 'Gatunagem encerrada. A urna está lacrada.' : 'A urna ainda está lacrada. Aguarde a auditoria abrir a votação.'); }
+  if (U.view === 'votou'){ if (k === 'corrige' || /^\d$/.test(k)) { zerar(); if (/^\d$/.test(k)) tecla(k); } return; }
+  if (/^\d$/.test(k)){
+    if (U.view === 'branco' || U.dig.length >= 2){ som.erro(); return; }
+    som.tecla(); U.dig += k;
+    if (U.dig.length === 2) mostrarNumero(); else render();
+    return;
+  }
+  if (k === 'corrige'){ som.corrige(); zerar(); return; }
+  if (k === 'branco'){
+    if (U.dig.length){ som.erro(); return alerta('Para votar em branco, aperte CORRIGE antes.'); }
+    som.tecla(); U.view = 'branco'; render(); return;
+  }
+  if (k === 'confirma') confirmar();
+}
+
+function zerar(){ U.dig = ''; U.view = est === 'aberta' ? 'vazio' : 'lacrada'; U.idx = -1; U.radar = null; render(); }
+
+function mostrarNumero(){
+  const c = porNumero(U.dig);
+  if (!c){ U.view = 'erro'; render(); return; }
+  const i = NA_URNA.indexOf(c);
+  U.dir = U.idx < 0 ? 1 : (i > U.idx ? 1 : -1);
+  U.idx = i; U.view = 'cand'; render();
+  if (c.confiscado) setTimeout(() => som.carimbo(), 380);
+}
+
+// navegar: "digita" o número do candidato, tecla por tecla
+function irPara(i, dir){
+  if (est !== 'aberta'){ som.erro(); return; }
+  i = (i + NA_URNA.length) % NA_URNA.length;
+  const n = NA_URNA[i].numero; clearTimeout(U.digitando);
+  U.dir = dir ?? (i >= U.idx ? 1 : -1);
+  U.dig = n[0]; som.tecla(); piscarTecla(n[0]);
+  if (U.view !== 'cand') { U.view = 'vazio'; render(); }
+  U.digitando = setTimeout(() => { U.dig = n; som.tecla(); piscarTecla(n[1]); const c = NA_URNA[i]; U.idx = i; U.view = 'cand'; render(); if (c.confiscado) setTimeout(() => som.carimbo(), 380); }, 110);
+}
+
+async function confirmar(){
+  if (U.view === 'branco'){ som.erro(); return alerta('Na Justiça Gatuna não existe voto em branco: quem não escolhe, é roubado. Aperte CORRIGE e escolha um gatuno.'); }
+  if (U.view === 'erro'){ som.erro(); return alerta('Voto nulo? Até o nulo foi roubado. Aperte CORRIGE e digite um número válido.'); }
+  if (U.view !== 'cand'){ som.erro(); return alerta('Digite o número do seu gatuno ou toque na foto dele.'); }
+  const c = NA_URNA[U.idx];
+  if (c.confiscado){ som.erro(); return alerta('Candidatura CONFISCADA. O Sandro ensinou todo mundo a roubar, então não pode concorrer. Escolha outro gatuno.'); }
+  if (meuVoto && meuVoto.c === c.id){ som.erro(); return alerta(`Você já votou no ${c.nome}. O voto continua com ele.`); }
+  U.view = 'gravando'; render();
+  try {
+    meuVoto = await store.votar(c.id);
+    som.confirma(); U.view = 'fim'; render();
+    setTimeout(() => { if (U.view === 'fim'){ U.view = 'votou'; render(); } }, 2400);
+  } catch(e){
+    console.warn(e); som.erro();
+    U.view = 'cand'; render();
+    alerta(est !== 'aberta' ? 'A votação acabou de ser encerrada. Seu voto não entrou.' : 'Não consegui gravar seu voto. Confira a internet e aperte CONFIRMA de novo.');
+  }
+}
+
+function alerta(msg){
+  const lcd = $('#lcd'); lcd.querySelector('.alerta')?.remove();
+  const d = document.createElement('div'); d.className = 'alerta'; d.textContent = msg; lcd.appendChild(d);
+  clearTimeout(U.alertaT); U.alertaT = setTimeout(() => d.remove(), 3600);
+}
+
+/* ---------- desenho das telas da urna ---------- */
+const cabecalho = () => `<div class="seuvoto">SEU VOTO PARA</div><div class="cargo">${esc(CARGO)}</div>`;
+function caixas(){
+  return `<div class="numero">Número: <div class="caixas">${[0,1].map(i => {
+    const d = U.dig[i]; return `<span class="caixa${d ? ' dig' : ''}${!d && i === U.dig.length && ['vazio','cand','erro'].includes(U.view) ? ' cursor' : ''}">${d ?? ''}</span>`;
+  }).join('')}</div></div>`;
+}
+const instrucoes = () => `<div class="instr">Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto</div>`;
+const navBtns = () => `<div class="nav"><button type="button" data-nav="-1" aria-label="Gatuno anterior">◀</button><button type="button" data-nav="1" aria-label="Próximo gatuno">▶</button></div>`;
+const seloVoto = () => meuVoto && porId(meuVoto.c) ? `<div class="aviso-voto">Seu voto atual: ${esc(porId(meuVoto.c).nome)} (${porId(meuVoto.c).numero})</div>` : '';
+
+function render(){
+  const lcd = $('#lcd'); cancelAnimationFrame(U.raf);
+  let h = '';
+  switch (U.view){
+    case 'vazio':
+      h = `<div class="view">${seloVoto()}${cabecalho()}${caixas()}
+        <div class="galeria">${NA_URNA.map((c, i) => `<button class="mini${c.confiscado ? ' conf' : ''}" type="button" data-i="${i}" style="animation-delay:${i*.035}s"><img src="${c.rosto}" alt=""><span>${c.numero} · ${esc(c.nome)}${c.confiscado ? '<br>CONFISCADO' : ''}</span></button>`).join('')}</div>
+        <div class="dica"><span>Digite o número ou toque na foto. ${meuVoto ? 'Votar de novo <b>troca</b> o voto.' : 'Só vale <b>um</b> voto.'}</span>${navBtns()}</div></div>`;
+      break;
+    case 'cand': {
+      const c = NA_URNA[U.idx];
+      h = `<div class="view cand">
+        <div class="cab">${cabecalho()}</div>
+        <div class="info">${caixas()}
+          <dl class="campos"><dt>Nome:</dt><dd class="nm">${esc(c.nome)}</dd><dt>Partido:</dt><dd>${PARTIDO.sigla}</dd></dl>
+          ${c.confiscado ? `<p class="confisc-msg">Candidatura confiscada pela Justiça Gatuna: ele ensinou a gatunagem pra todo mundo.</p>` : `<p class="slogan">“${esc(c.titulo)}”</p>`}
+        </div>
+        <div class="radar"><div class="tit">Ficha técnica</div>${radarSVG()}</div>
+        <div class="foto${U.dir < 0 ? ' esq' : ''}"><img src="${c.corpo}" alt="${esc(c.nome)}">${c.confiscado ? '<span class="carimbo">Confiscado</span>' : ''}</div>
+        <div class="dica">${instrucoes()}${navBtns()}</div></div>`;
+      break;
+    }
+    case 'erro':
+      h = `<div class="view">${cabecalho()}${caixas()}
+        <div class="view centro" style="position:relative;inset:auto;flex:1;animation:none;padding:0"><div class="media">NÚMERO ERRADO</div><div class="grande nulo">VOTO NULO</div></div>
+        <div class="dica">${instrucoes()}${navBtns()}</div></div>`;
+      break;
+    case 'branco':
+      h = `<div class="view">${cabecalho()}
+        <div class="view centro" style="position:relative;inset:auto;flex:1;animation:none;padding:0"><div class="grande">VOTO EM BRANCO</div></div>
+        <div class="dica">${instrucoes()}</div></div>`;
+      break;
+    case 'gravando':
+      h = `<div class="view centro"><div class="media">Gravando o voto…</div><div class="peq">Não saia da cabine.</div></div>`;
+      break;
+    case 'fim':
+      h = `<div class="view centro"><div class="fim">FIM</div></div>`;
+      break;
+    case 'votou': {
+      const c = porId(meuVoto?.c);
+      h = `<div class="view centro">
+        <img class="votou-foto" src="${c?.rosto}" alt="">
+        <div class="media">VOTO REGISTRADO: ${esc(c?.nome || '')} (${c?.numero || ''})</div>
+        <div class="peq">Até o fim da gatunagem você pode trocar seu voto. Faltam <b data-relogio>${relogio((cfg?.encerraEm || 0) - store.agora())}</b>.</div>
+        <div class="acoes"><button class="pri" type="button" data-a="sair">Sair da cabine</button><button type="button" data-a="trocar">Trocar voto</button></div></div>`;
+      break;
+    }
+    case 'lacrada': {
+      const enc = est === 'encerrada';
+      h = `<div class="view centro">
+        <div class="selo">${BRASAO_SVG}</div>
+        <div class="grande">${enc ? 'GATUNAGEM ENCERRADA' : 'URNA LACRADA'}</div>
+        <div class="peq">${enc ? 'A votação acabou. O resultado sai no telão da auditoria.' + (meuVoto ? ` Seu voto ficou com <b>${esc(porId(meuVoto.c)?.nome || '')}</b>.` : '')
+                              : 'A gatunagem ainda não começou. A auditoria abre a votação na hora certa.'}</div>
+        <div class="acoes"><button class="pri" type="button" data-a="sair">Voltar ao início</button></div></div>`;
+      break;
+    }
+  }
+  lcd.innerHTML = h;
+  lcd.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => irPara(+b.dataset.i, 1)));
+  lcd.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => irPara((U.idx < 0 ? (+b.dataset.nav > 0 ? -1 : 0) : U.idx) + +b.dataset.nav, +b.dataset.nav)));
+  lcd.querySelector('[data-a="sair"]')?.addEventListener('click', sairCabine);
+  lcd.querySelector('[data-a="trocar"]')?.addEventListener('click', () => { som.tecla(); zerar(); });
+  if (U.view === 'cand') animarRadar(NA_URNA[U.idx].ficha);
+  else U.radar = null;
+}
+
+/* radar dos atributos: o polígono desliza do candidato anterior pro atual */
+const RR = 36, ang = i => -Math.PI/2 + i*2*Math.PI/ATRIBUTOS.length;
+const pt = (i, r) => [Math.cos(ang(i))*r, Math.sin(ang(i))*r];
+function radarSVG(){
+  const grade = [.25,.5,.75,1].map(k => `<polygon class="grade" points="${ATRIBUTOS.map((_, i) => pt(i, RR*k).join(',')).join(' ')}"/>`).join('');
+  const eixos = ATRIBUTOS.map((_, i) => `<line class="eixo" x1="0" y1="0" x2="${pt(i, RR)[0]}" y2="${pt(i, RR)[1]}"/>`).join('');
+  const rot = ATRIBUTOS.map(([k, , curto], i) => {
+    const [x, y] = pt(i, RR + 11), anc = Math.abs(x) < 4 ? 'middle' : x > 0 ? 'start' : 'end';
+    return `<text x="${x.toFixed(1)}" y="${(y + (y < -20 ? -2 : 3)).toFixed(1)}" text-anchor="${anc}">${curto}</text><text class="v" data-v="${k}" x="${x.toFixed(1)}" y="${(y + (y < -20 ? 5 : 10)).toFixed(1)}" text-anchor="${anc}">0</text>`;
+  }).join('');
+  return `<svg viewBox="-66 -56 132 112" role="img" aria-label="Gráfico de atributos">${grade}${eixos}<polygon class="area" points=""/>${ATRIBUTOS.map(() => '<circle class="pto" r="1.6"/>').join('')}${rot}</svg>`;
+}
+function animarRadar(ficha){
+  const alvo = ATRIBUTOS.map(([k]) => (ficha[k] ?? 0)/100);
+  const de = U.radar || ATRIBUTOS.map(() => 0), t0 = performance.now(), dur = 600;
+  const svg = $('#lcd .radar svg'); if (!svg) return;
+  const area = svg.querySelector('.area'), ptos = svg.querySelectorAll('.pto'), vals = svg.querySelectorAll('[data-v]');
+  const passo = now => {
+    const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+    const cur = alvo.map((a, i) => de[i] + (a - de[i])*e); U.radar = cur;
+    area.setAttribute('points', cur.map((v, i) => pt(i, RR*v).join(',')).join(' '));
+    cur.forEach((v, i) => { const [x, y] = pt(i, RR*v); ptos[i].setAttribute('cx', x); ptos[i].setAttribute('cy', y); vals[i].textContent = Math.round(v*100); });
+    if (k < 1) U.raf = requestAnimationFrame(passo);
+  };
+  U.raf = requestAnimationFrame(passo);
+}
+
+// deslizar o dedo na tela da urna troca de candidato
+let sw = null;
+$('#lcd').addEventListener('pointerdown', e => sw = { x:e.clientX, y:e.clientY });
+$('#lcd').addEventListener('pointerup', e => {
+  if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.3 && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+});
+
+// teclado físico
+window.addEventListener('keydown', e => {
+  if ($('#cabine').hidden || !$('#meuVoto').hidden) return;
+  if (/^\d$/.test(e.key)){ piscarTecla(e.key); tecla(e.key); }
+  else if (e.key === 'Backspace'){ e.preventDefault(); piscarTecla('corrige'); tecla('corrige'); }
+  else if (e.key === 'Enter'){ e.preventDefault(); piscarTecla('confirma'); tecla('confirma'); }
+  else if (e.key === 'ArrowRight' && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? -1 : U.idx) + 1, 1);
+  else if (e.key === 'ArrowLeft' && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) - 1, -1);
+  else if (e.key === 'Escape') sairCabine();
+});
+
+function entrarCabine(gesto = true){
+  ac(); if (gesto) telaCheia();
+  U.dig = ''; U.idx = -1; U.radar = null;
+  U.view = est === 'aberta' ? 'vazio' : 'lacrada';
+  mostrar('#cabine'); render();
+}
+function sairCabine(){ clearTimeout(U.digitando); mostrar('#inicio'); }
+$('#entrar').addEventListener('click', () => entrarCabine());
+$('#sair').addEventListener('click', sairCabine);
+
+/* ---------- começo ---------- */
+tick();
+$('#carregando').remove();
+if (CFG.midia?.video){
+  vid.src = CFG.midia.video;
+  $('#rever').hidden = false;
+  mostrar('#portao');
+} else {
+  mostrar('#inicio');
+}
+// atalho de teste: eleicao/#cabine abre direto na urna
+if (location.hash === '#cabine') entrarCabine(false);
+</script>
+</body>
+</html>
