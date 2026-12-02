@@ -69,6 +69,8 @@ export const som = {
   // tecla bloqueada / candidatura confiscada
   erro(){ tom(196, .28, { tipo:'sawtooth', vol:.16, lp:900 }); tom(185, .28, { tipo:'square', vol:.1, lp:700, atraso:.3 }); },
   corrige(){ tom(700, .07, { tipo:'square', vol:.14, lp:3000 }); tom(520, .09, { tipo:'square', vol:.14, lp:3000, atraso:.08 }); },
+  // 13 ou 22: "nã-não" de desaprovação
+  politica(){ tom(660, .16, { tipo:'square', vol:.13, lp:2500 }); tom(440, .32, { tipo:'square', vol:.13, lp:2500, atraso:.18 }); },
   // carimbo de CONFISCADO
   carimbo(){ ruido(.12, { vol:.6, filtro:'lowpass', f:600 }); tom(90, .15, { tipo:'sine', vol:.5, f2:50 }); },
   virar(){ ruido(.14, { vol:.18, filtro:'bandpass', f:2400, q:.8, f2:900 }); },

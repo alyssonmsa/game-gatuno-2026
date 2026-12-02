@@ -106,6 +106,7 @@ input:focus{border-color:var(--ball);outline:none}
 /* lista do 4º lugar pra baixo */
 .lista{position:absolute;left:60px;top:210px;width:820px;display:flex;flex-direction:column;gap:14px;transition:transform 1s cubic-bezier(.6,0,.3,1), opacity .8s}
 .palco.final .lista{transform:translateX(-1000px);opacity:0}
+.lista.duas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--porCol), auto);grid-auto-flow:column;column-gap:14px;row-gap:7px}
 .lin{position:relative;height:110px;display:grid;grid-template-columns:86px 100px minmax(0,1fr);align-items:center;gap:18px;padding:0 24px 0 14px;background:linear-gradient(90deg, rgba(19,41,29,.95), rgba(19,41,29,.65));border:3px solid var(--fence);border-radius:16px;perspective:600px}
 .lin .pos{font-family:var(--display);font-size:46px;color:var(--muted);text-align:center}
 .lin .av{position:relative;width:96px;height:96px;border-radius:50%;background:#020403;border:4px solid #26332c;display:grid;place-items:center;overflow:visible}
@@ -207,6 +208,15 @@ input:focus{border-color:var(--ball);outline:none}
 .palco.suspense .holofote{animation-duration:.9s}
 .espera{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:800;font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);animation:pisca 1.4s steps(2) infinite}
 @keyframes pisca{50%{opacity:.3}}
+.trofeu{position:absolute;right:46px;top:96px;width:250px;height:440px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;pointer-events:none;z-index:4}
+.trofeu img{position:relative;height:380px;max-width:100%;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(0,0,0,.6))}
+.trofeu .raios{position:absolute;left:50%;top:44%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(rgba(245,197,66,.22) 0 9deg, transparent 9deg 22deg);-webkit-mask-image:radial-gradient(circle, #000 25%, transparent 68%);mask-image:radial-gradient(circle, #000 25%, transparent 68%);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.trofeu span{position:relative;margin-top:8px;font-family:var(--display);font-size:20px;color:var(--gold);text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.trofeu.pequeno{top:170px;height:300px;width:190px}
+.trofeu.pequeno img{height:250px}
+.palco.festa .trofeu{opacity:1;animation:trofeuIn 1.1s 1.2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes trofeuIn{from{transform:translateY(520px) rotate(14deg);opacity:0}}
 #confete{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 
 .controles{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:110;display:flex;gap:8px;align-items:center;background:rgba(5,8,10,.85);border:2px solid var(--fence);border-radius:999px;padding:6px 10px;transition:opacity .4s}
@@ -299,6 +309,7 @@ input:focus{border-color:var(--ball);outline:none}
     </div>
     <div class="campeao-faixa" id="tFaixa"></div>
     <p class="espera" id="tEspera">Aguardando a auditoria liberar o resultado</p>
+    <div class="trofeu" id="tTrofeu" hidden><div class="raios"></div><img alt="Réplica do Troféu Gatuno 2026"><span>Troféu Gatuno 2026</span></div>
     <canvas id="confete" width="1600" height="900"></canvas>
   </div>
   <div class="controles">
@@ -466,6 +477,14 @@ const figHTML = () => `<div class="fig">${GATO_SVG}<span class="interr">?</span>
 // monta lista (4º ao último) e slots do pódio uma vez
 $('#tLista').innerHTML = Array.from({ length:N - 3 }, (_, k) => `<div class="lin oculto" data-i="${k + 3}"><span class="pos">${k + 4}º</span><div class="av">${figHTML()}</div><div class="dados"><span class="nome">? ? ?</span><span class="votos">?</span><div class="barra"><i></i></div></div></div>`).join('');
 document.querySelectorAll('#tPodio .slot').forEach(s => s.innerHTML = `<span class="coroa">👑</span>` + figHTML());
+if (CFG.midia?.trofeu){ $('#tTrofeu img').src = CFG.midia.trofeu; $('#tTrofeu').hidden = false; }
+// lista do 4º em diante: encolhe e vira duas colunas se tiver muita gente
+{
+  const linhas = N - 3, alt = 124, area = 640, lista = $('#tLista');
+  let zoom = Math.min(1, area/(linhas*alt));
+  if (zoom < .6){ const porCol = Math.ceil(linhas/2); zoom = Math.min(.49, area/(porCol*alt)); lista.classList.add('duas'); lista.style.setProperty('--porCol', porCol); }
+  lista.querySelectorAll('.lin').forEach(l => l.style.zoom = zoom);
+}
 
 let mostrado = -1, rankingVisto = null, timers = [];
 const limpar = () => { timers.forEach(clearTimeout); timers = []; };
@@ -535,12 +554,13 @@ function esconderTudo(){
 
 function montarTurma(){
   // quem ficou fora do top 2 (3º vai pro pódio; do 4º em diante em volta) + Sandro confiscado
-  const fora = rev.ranking.slice(3).map(r => ({ c:porId(r.id), r })), lugares = [
-    { x:-10, b:40, h:300 }, { x:1410, b:40, h:300 }, { x:150, b:140, h:240 }, { x:1250, b:140, h:240 }, { x:285, b:20, h:215 }, { x:1150, b:20, h:215 }, { x:40, b:230, h:200 }, { x:1360, b:230, h:200 },
-  ];
-  const lista = [...fora, { c:SANDRO, sandro:true }];
+  const fora = rev.ranking.slice(3).map(r => ({ c:porId(r.id), r }));
+  const lado = [{ x:-10, b:40, h:300 }, { x:150, b:140, h:240 }, { x:270, b:20, h:215 }, { x:40, b:240, h:200 }, { x:190, b:300, h:170 }, { x:-40, b:380, h:160 }];
+  const lugares = lado.flatMap(L => [L, { ...L, x:1400 - L.x }]);
+  const lista = [...fora, { c:SANDRO, sandro:true }], fator = lista.length > 6 ? .82 : 1;
+  $('#tTrofeu').classList.toggle('pequeno', lista.length > 6);
   $('#tTurma').innerHTML = lista.map((o, k) => { const L = lugares[k % lugares.length];
-    return `<div class="amigo" style="left:${L.x}px;bottom:${L.b}px;height:${L.h}px;animation-delay:${.15*k}s, ${.9 + k*.13}s;z-index:${L.b <= 40 ? 3 : 1}">
+    return `<div class="amigo" style="left:${L.x}px;bottom:${Math.round(L.b*fator)}px;height:${Math.round(L.h*fator)}px;animation-delay:${.15*k}s, ${.9 + k*.13}s;z-index:${L.b <= 40 ? 3 : 1}">
       <img src="${o.c.corpo}" alt="">${o.sandro ? '<span class="conf">CONFISCADO</span>' : ''}
       <span class="tag">${esc(o.c.nome)}${o.sandro ? '' : `<small>${o.r.pos}º</small>`}</span></div>`; }).join('');
 }
@@ -584,9 +604,12 @@ function telaoAplicar(){
 }
 function faixaCampeao(){
   const r = rev.ranking[0], lideres = rev.ranking.filter(x => x.pos === 1).map(x => porId(x.id).nome.toUpperCase());
+  const nomes = lideres.length > 1 ? 'EMPATE: ' + lideres.slice(0, -1).join(', ') + ' E ' + lideres.at(-1) : lideres[0];
   $('#tFaixa').innerHTML = lideres.length > 1
-    ? `EMPATE: ${esc(lideres.join(' E '))}<small>GATUNOS DO ANO 2026 · ${r.votos} ${plural(r.votos)} cada</small>`
-    : `${esc(lideres[0])}<small>GATUNO DO ANO 2026 · ${r.votos} ${plural(r.votos)}</small>`;
+    ? `${esc(nomes)}<small>GATUNOS DO ANO 2026 · ${r.votos} ${plural(r.votos)} cada</small>`
+    : `${esc(nomes)}<small>GATUNO DO ANO 2026 · ${r.votos} ${plural(r.votos)}</small>`;
+  // nome comprido (ou empate) diminui a letra pra caber na tela
+  $('#tFaixa').style.fontSize = Math.max(40, Math.min(78, Math.round(78*20/Math.max(20, nomes.length)))) + 'px';
 }
 
 /* confete */

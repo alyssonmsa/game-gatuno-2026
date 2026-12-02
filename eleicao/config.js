@@ -33,8 +33,9 @@ export default {
 
   // arquivos da pasta eleicao/media/ (null = ainda não tem)
   midia: {
-    video: null,        // ex.: 'media/abertura.mp4'  (vídeo da chamada dos Gatunos e patrocinadores)
-    capa: null,         // ex.: 'media/capa.jpg'      (foto do Sandro com todos; sem ela, aparece uma montagem com as caricaturas)
+    video: 'media/abertura.mp4',   // chamada dos Gatunos e patrocinadores (null = sem vídeo)
+    capa: 'media/capa.jpg',        // Sandro com todos na quadra (null = montagem com as caricaturas)
+    trofeu: 'media/trofeu.png',    // réplica do Troféu Gatuno 2026, aparece no telão com o campeão
     somTecla: null,     // ex.: 'media/tecla.mp3'     (opcional: sem ele, o bipe é sintetizado)
     somConfirma: null,  // ex.: 'media/confirma.mp3'  (opcional)
   },

@@ -74,6 +74,11 @@ button{font:inherit;color:inherit}
 #capa{position:absolute;inset:0;isolation:isolate}
 .capa-fundo{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
 .capa-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:capaIn 1s ease-out}
+#inicio.com-capa .capa-img{height:calc(100% - var(--barra))}
+#inicio{--barra:calc(66px + env(safe-area-inset-bottom, 0px))}
+#inicio.com-capa .inicio-base{position:absolute;left:0;right:0;bottom:0;height:var(--barra);margin:0;align-items:center;padding:8px max(14px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(14px, env(safe-area-inset-left));background:#0b1711;border-top:2px solid var(--fence)}
+#inicio.com-capa .inicio-base .btn.big{padding:11px 20px;font-size:17px}
+#inicio.com-capa .marca,#inicio.com-capa .chip{background:rgba(11,23,17,.82)}
 @keyframes capaIn{from{opacity:0;transform:scale(1.04)}}
 /* sem a foto: montagem com as caricaturas, Sandro no meio */
 .montagem{position:absolute;inset:0;overflow:hidden;background:#ffcf2e}
@@ -93,6 +98,9 @@ button{font:inherit;color:inherit}
 .marca span{font-family:var(--display);font-size:15px;line-height:1.05}
 .marca small{display:block;font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ball);text-transform:uppercase}
 .top-dir{display:flex;gap:8px;align-items:center}
+.top-esq{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#inicio.com-capa .inicio-base{flex-wrap:nowrap}
+#inicio.com-capa .link{font-size:16px;white-space:nowrap}
 .inicio-base{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 -14px -10px;padding-bottom:max(12px, env(safe-area-inset-bottom));background:linear-gradient(transparent, rgba(5,10,8,.88) 45%)}
 .inicio-base .acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .inicio-base .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -173,11 +181,14 @@ button{font:inherit;color:inherit}
 @keyframes digIn{from{transform:scale(1.25)}}
 .dica{margin-top:auto;padding:1cqw 0 1.4cqw;font-size:1.55cqw;color:#444;border-top:.2cqw solid #222;display:flex;justify-content:space-between;align-items:center;gap:1cqw}
 .dica b{color:#111}
-.galeria{display:grid;grid-template-columns:repeat(5,1fr);gap:.4cqw 1cqw;margin-top:1cqw}
+.galeria{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:.4cqw 1cqw;margin-top:1cqw}
 .mini{display:flex;flex-direction:column;align-items:center;gap:.3cqw;background:none;border:0;padding:.3cqw;border-radius:.6cqw;cursor:pointer;font-family:var(--tela);color:#111}
 .mini:hover,.mini:focus-visible{background:#dfe2da}
-.mini img{width:5.4cqw;height:5.4cqw;border-radius:50%;border:.25cqw solid #222;background:#d8d8d8;filter:grayscale(1) contrast(1.1);object-fit:cover}
-.mini span{font-size:1.3cqw;font-weight:700;line-height:1.1;text-align:center}
+.mini img{width:var(--av,5.4cqw);height:var(--av,5.4cqw);border-radius:50%;border:.25cqw solid #222;background:#d8d8d8;filter:grayscale(1) contrast(1.1);object-fit:cover}
+.mini{min-width:0;max-width:100%}
+.galeria.apertada .mini span b{display:block}
+.galeria.apertada .mini span{line-height:1.15}
+.mini span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs,1.3cqw);font-weight:700;line-height:1.1;text-align:center}
 .mini.conf img{opacity:.55}
 .mini.conf span{color:#b3261e}
 .mini{animation:miniIn .35s cubic-bezier(.2,1.3,.4,1) both}
@@ -226,6 +237,17 @@ button{font:inherit;color:inherit}
 .media{font-size:2.6cqw;font-weight:700}
 .peq{font-size:1.8cqw;color:#333;max-width:42cqw;line-height:1.3}
 .nulo{animation:pisca 1s steps(2) infinite}
+.meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.8cqw}
+.piada{font-size:1.75cqw;color:#333;line-height:1.3}
+.piada b{color:#b3261e;text-transform:uppercase}
+.obrig{position:absolute;right:3cqw;top:3cqw;z-index:2;transform:rotate(12deg);font:900 2cqw/1 var(--tela);letter-spacing:.06em;text-transform:uppercase;color:#c0201b;border:.4cqw double #c0201b;padding:.5cqw 1cqw;mix-blend-mode:multiply;animation:carimboObr .35s .25s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes carimboObr{from{transform:rotate(12deg) scale(3);opacity:0}}
+.meio.politica{flex-direction:row;gap:2.4cqw;text-align:left}
+.meio.politica .grande{font-size:3.4cqw;line-height:1.1}
+.meio.politica .media{color:#b3261e}
+.bandeira{width:17cqw;height:auto;flex:none;border:.2cqw solid #222;transform-origin:0 50%;animation:tremula 1.6s ease-in-out infinite, entraBand .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tremula{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-2deg) scaleX(.97)}}
+@keyframes entraBand{from{opacity:0;translate:-4cqw 0}}
 .fim{font:700 17cqw/1 var(--tela);color:#8e9089;letter-spacing:.04em;animation:fimIn .4s ease-out}
 @keyframes fimIn{from{transform:scale(.6);opacity:0}}
 .votou-foto{width:13cqw;height:13cqw;border-radius:50%;border:.3cqw solid #222;filter:grayscale(1) contrast(1.15);object-fit:cover;background:#ddd;animation:miniIn .4s cubic-bezier(.2,1.3,.4,1)}
@@ -271,7 +293,8 @@ button{font:inherit;color:inherit}
   <div id="capa"></div>
   <div class="inicio-ui">
     <div class="inicio-top">
-      <div class="marca"><img src="../sprites/logo.png" alt=""><span><small>Justiça Gatuna</small>Eleição Gatuno 2026</span></div>
+      <div class="top-esq"><div class="marca"><img src="../sprites/logo.png" alt=""><span><small>Justiça Gatuna</small>Eleição Gatuno 2026</span></div>
+        <span class="demo" id="demoTag" hidden title="Sem Firebase configurado: os votos ficam só neste aparelho">Modo demonstração</span></div>
       <div class="top-dir">
         <span class="chip" data-status></span>
         <button class="icon-btn sound-btn" type="button" aria-label="Desligar som">🔊</button>
@@ -283,7 +306,6 @@ button{font:inherit;color:inherit}
         <button class="link" id="verVoto" type="button">Conferir meu voto</button>
       </div>
       <div class="links">
-        <span class="demo" id="demoTag" hidden title="Sem Firebase configurado: os votos ficam só neste aparelho">Modo demonstração</span>
         <button class="link" id="rever" type="button" hidden>Rever abertura</button>
         <a class="link" href="../">Jogo de tênis</a>
       </div>
@@ -324,7 +346,7 @@ button{font:inherit;color:inherit}
 
 <script type="module">
 import CFG from './config.js';
-import { CARGO, PARTIDO, ATRIBUTOS, CANDIDATOS, NA_URNA, SANDRO, porId, porNumero, estado, relogio } from './dados.js';
+import { CARGO, PARTIDO, ATRIBUTOS, CANDIDATOS, NA_URNA, SANDRO, NUMEROS_POLITICOS, porId, porNumero, estado, relogio } from './dados.js';
 import { abrirStore, votoLocal } from './store.js';
 import { som, ac, setMudo, estaMudo } from './sons.js';
 import { BRASAO_SVG } from './gato.js';
@@ -397,8 +419,9 @@ matchMedia('(orientation: portrait)').addEventListener('change', e => { if ($('#
 function montarCapa(){
   const box = $('#capa');
   if (CFG.midia?.capa){
-    box.innerHTML = `<div class="capa-fundo" style="background-image:url('${CFG.midia.capa}')"></div><img class="capa-img" src="${CFG.midia.capa}" alt="Sandro com todos os gatunos de 2026">`;
-    box.querySelector('img').addEventListener('error', () => { CFG.midia.capa = null; montarCapa(); });
+    $('#inicio').classList.add('com-capa');
+    box.innerHTML = `<div class="capa-fundo" style="background-image:url('${CFG.midia.capa}')"></div><img class="capa-img" src="${CFG.midia.capa}" alt="Sandro com todos os gatunos de 2026 e os patrocinadores">`;
+    box.querySelector('img').addEventListener('error', () => { CFG.midia.capa = null; $('#inicio').classList.remove('com-capa'); montarCapa(); });
     return;
   }
   // montagem: metade dos gatunos de cada lado, Sandro no meio
@@ -473,6 +496,7 @@ function tecla(k){
 function zerar(){ U.dig = ''; U.view = est === 'aberta' ? 'vazio' : 'lacrada'; U.idx = -1; U.radar = null; render(); }
 
 function mostrarNumero(){
+  if (NUMEROS_POLITICOS.includes(U.dig)){ U.view = 'politica'; render(); setTimeout(() => som.politica(), 150); return; }
   const c = porNumero(U.dig);
   if (!c){ U.view = 'erro'; render(); return; }
   const i = NA_URNA.indexOf(c);
@@ -493,8 +517,9 @@ function irPara(i, dir){
 }
 
 async function confirmar(){
-  if (U.view === 'branco'){ som.erro(); return alerta('Na Justiça Gatuna não existe voto em branco: quem não escolhe, é roubado. Aperte CORRIGE e escolha um gatuno.'); }
-  if (U.view === 'erro'){ som.erro(); return alerta('Voto nulo? Até o nulo foi roubado. Aperte CORRIGE e digite um número válido.'); }
+  if (U.view === 'branco'){ som.erro(); return alerta('Branco não passa! Em cima do muro só fica quem tem medo de perder ponto. Aperte CORRIGE e escolha um gatuno.'); }
+  if (U.view === 'erro'){ som.erro(); return alerta('Nulo não vale! O Sandro já roubou o voto nulo. Aperte CORRIGE e digite o número de um gatuno.'); }
+  if (U.view === 'politica'){ som.erro(); return alerta('Ah não! Aqui não é lugar de política! Aperte CORRIGE e vote num gatuno.'); }
   if (U.view !== 'cand'){ som.erro(); return alerta('Digite o número do seu gatuno ou toque na foto dele.'); }
   const c = NA_URNA[U.idx];
   if (c.confiscado){ som.erro(); return alerta('Candidatura CONFISCADA. O Sandro ensinou todo mundo a roubar, então não pode concorrer. Escolha outro gatuno.'); }
@@ -518,11 +543,25 @@ function alerta(msg){
 }
 
 /* ---------- desenho das telas da urna ---------- */
+const BANDEIRA = `<svg class="bandeira" viewBox="0 0 200 140" role="img" aria-label="Bandeira do Brasil">
+  <rect width="200" height="140" fill="#009c3b"/>
+  <polygon points="100,17 183,70 100,123 17,70" fill="#ffdf00"/>
+  <circle cx="100" cy="70" r="35" fill="#002776"/>
+  <path d="M66 63 Q100 52 134 76 L133 82 Q100 58 67 69 Z" fill="#fff"/>
+  <text x="100" y="69" font-size="5.2" font-weight="700" fill="#009c3b" text-anchor="middle" transform="rotate(10 100 69)" font-family="Arial">ORDEM E PROGRESSO</text>
+  ${[[82,84],[90,92],[100,96],[110,90],[118,82],[96,86],[106,80],[88,78],[112,98],[100,104],[78,92],[122,92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')}
+</svg>`;
+
 const cabecalho = () => `<div class="seuvoto">SEU VOTO PARA</div><div class="cargo">${esc(CARGO)}</div>`;
 function caixas(){
   return `<div class="numero">Número: <div class="caixas">${[0,1].map(i => {
-    const d = U.dig[i]; return `<span class="caixa${d ? ' dig' : ''}${!d && i === U.dig.length && ['vazio','cand','erro'].includes(U.view) ? ' cursor' : ''}">${d ?? ''}</span>`;
+    const d = U.dig[i]; return `<span class="caixa${d ? ' dig' : ''}${!d && i === U.dig.length && ['vazio','cand','erro','politica'].includes(U.view) ? ' cursor' : ''}">${d ?? ''}</span>`;
   }).join('')}</div></div>`;
+}
+// até 10 na urna: 5 por linha; com mais gente, duas linhas mais apertadas
+function galeriaEstilo(){
+  const n = NA_URNA.length, cols = n <= 10 ? 5 : Math.ceil(n/2);
+  return `--cols:${cols};--av:${Math.min(5.4, 44/cols).toFixed(2)}cqw;--fs:${Math.min(1.3, 9.4/cols).toFixed(2)}cqw`;
 }
 const instrucoes = () => `<div class="instr">Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto</div>`;
 const navBtns = () => `<div class="nav"><button type="button" data-nav="-1" aria-label="Gatuno anterior">◀</button><button type="button" data-nav="1" aria-label="Próximo gatuno">▶</button></div>`;
@@ -534,7 +573,7 @@ function render(){
   switch (U.view){
     case 'vazio':
       h = `<div class="view">${seloVoto()}${cabecalho()}${caixas()}
-        <div class="galeria">${NA_URNA.map((c, i) => `<button class="mini${c.confiscado ? ' conf' : ''}" type="button" data-i="${i}" style="animation-delay:${i*.035}s"><img src="${c.rosto}" alt=""><span>${c.numero} · ${esc(c.nome)}${c.confiscado ? '<br>CONFISCADO' : ''}</span></button>`).join('')}</div>
+        <div class="galeria${NA_URNA.length > 10 ? ' apertada' : ''}" style="${galeriaEstilo()}">${NA_URNA.map((c, i) => `<button class="mini${c.confiscado ? ' conf' : ''}" type="button" data-i="${i}" style="animation-delay:${i*.035}s"><img src="${c.rosto}" alt=""><span><b>${c.numero}</b> ${esc(c.nome)}${c.confiscado && NA_URNA.length <= 10 ? '<br>CONFISCADO' : ''}</span></button>`).join('')}</div>
         <div class="dica"><span>Digite o número ou toque na foto. ${meuVoto ? 'Votar de novo <b>troca</b> o voto.' : 'Só vale <b>um</b> voto.'}</span>${navBtns()}</div></div>`;
       break;
     case 'cand': {
@@ -552,13 +591,21 @@ function render(){
     }
     case 'erro':
       h = `<div class="view">${cabecalho()}${caixas()}
-        <div class="view centro" style="position:relative;inset:auto;flex:1;animation:none;padding:0"><div class="media">NÚMERO ERRADO</div><div class="grande nulo">VOTO NULO</div></div>
+        <div class="meio"><div class="media">NÚMERO ERRADO</div><div class="grande nulo">VOTO NULO</div>
+          <div class="piada">Anular? Nem pensar! Até o voto nulo foi roubado.<br>Escolher um gatuno é <b>obrigatório</b>.</div></div><span class="obrig">Obrigatório</span>
         <div class="dica">${instrucoes()}${navBtns()}</div></div>`;
       break;
     case 'branco':
       h = `<div class="view">${cabecalho()}
-        <div class="view centro" style="position:relative;inset:auto;flex:1;animation:none;padding:0"><div class="grande">VOTO EM BRANCO</div></div>
+        <div class="meio"><div class="grande">VOTO EM BRANCO?</div>
+          <div class="piada">Em cima do muro não, papai! Na Justiça Gatuna<br>o voto é <b>obrigatório</b>: escolha um gatuno.</div></div><span class="obrig">Obrigatório</span>
         <div class="dica">${instrucoes()}</div></div>`;
+      break;
+    case 'politica':
+      h = `<div class="view">${cabecalho()}${caixas()}
+        <div class="meio politica">${BANDEIRA}<div><div class="media">Ah não!</div><div class="grande">Aqui não é lugar de política!</div>
+          <div class="piada">Na Justiça Gatuna só concorre quem rouba ponto.<br>Aperte <b>CORRIGE</b> e escolha um gatuno.</div></div></div>
+        <div class="dica">${instrucoes()}${navBtns()}</div></div>`;
       break;
     case 'gravando':
       h = `<div class="view centro"><div class="media">Gravando o voto…</div><div class="peq">Não saia da cabine.</div></div>`;
@@ -627,7 +674,7 @@ let sw = null;
 $('#lcd').addEventListener('pointerdown', e => sw = { x:e.clientX, y:e.clientY });
 $('#lcd').addEventListener('pointerup', e => {
   if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.3 && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.3 && ['vazio','cand','erro','politica'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
 });
 
 // teclado físico
@@ -636,8 +683,8 @@ window.addEventListener('keydown', e => {
   if (/^\d$/.test(e.key)){ piscarTecla(e.key); tecla(e.key); }
   else if (e.key === 'Backspace'){ e.preventDefault(); piscarTecla('corrige'); tecla('corrige'); }
   else if (e.key === 'Enter'){ e.preventDefault(); piscarTecla('confirma'); tecla('confirma'); }
-  else if (e.key === 'ArrowRight' && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? -1 : U.idx) + 1, 1);
-  else if (e.key === 'ArrowLeft' && ['vazio','cand','erro'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) - 1, -1);
+  else if (e.key === 'ArrowRight' && ['vazio','cand','erro','politica'].includes(U.view)) irPara((U.idx < 0 ? -1 : U.idx) + 1, 1);
+  else if (e.key === 'ArrowLeft' && ['vazio','cand','erro','politica'].includes(U.view)) irPara((U.idx < 0 ? 0 : U.idx) - 1, -1);
   else if (e.key === 'Escape') sairCabine();
 });
 
@@ -655,7 +702,7 @@ $('#sair').addEventListener('click', sairCabine);
 tick();
 $('#carregando').remove();
 if (CFG.midia?.video){
-  vid.src = CFG.midia.video;
+  vid.src = CFG.midia.video; if (CFG.midia.capa) vid.poster = CFG.midia.capa;
   $('#rever').hidden = false;
   mostrar('#portao');
 } else {

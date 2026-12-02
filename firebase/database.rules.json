@@ -16,7 +16,7 @@
         "$uid": {
           ".read": "auth != null && auth.uid == $uid",
           ".write": "auth != null && auth.uid == $uid && newData.exists() && root.child('eleicao/config/status').val() == 'aberta' && now < root.child('eleicao/config/encerraEm').val()",
-          ".validate": "newData.hasChildren(['c', 't']) && newData.child('c').isString() && newData.child('c').val().matches(/^(afonso|bodo|ezon|luciano|moucherek|neskau|patrick|ricardo)$/) && newData.child('t').isNumber()",
+          ".validate": "newData.hasChildren(['c', 't']) && newData.child('c').isString() && newData.child('c').val().matches(/^[a-z0-9_]{1,30}$/) && newData.child('t').isNumber()",
           "$outro": { ".validate": "$outro == 'c' || $outro == 't'" }
         }
       }

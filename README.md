@@ -23,9 +23,17 @@ Escolha um dos atletas e tente ganhar um ponto. Só um. Ele sempre rouba.
 Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**. Roda com o celular deitado (paisagem).
 
 - **Eleitor:** vê o vídeo de abertura, a capa, entra na cabine e vota na urna (teclado, BRANCO, CORRIGE, CONFIRMA e os sons de urna). Cada aparelho tem um voto, que pode trocar até a votação acabar. "Conferir meu voto" mostra o comprovante.
+- **Números na urna:** 01 em diante na ordem da lista (Moucherek é o **24**, Sandro fica com o último). Partido: **MIOUT**.
 - **Sandro** aparece na urna com a candidatura **CONFISCADA**: não dá pra votar nele.
+- **13 ou 22:** "Ah não! Aqui não é lugar de política!", com a bandeira do Brasil. Branco e nulo também não passam: o voto é obrigatório.
 - **Auditoria** (`admin_gatuno` / `gatunoprime`): abre a votação pelo tempo escolhido, prorroga ou encerra, acompanha a apuração ao vivo e comanda o telão.
-- **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa e confete.
+- **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa, confete e o Troféu Gatuno 2026.
+
+### Incluir outro candidato
+1. Caricatura sem fundo em `sprites/<id>.png` (corpo inteiro) e o rosto em `sprites/<id>_rosto.png` (256x256).
+2. Uma linha nova em `CANDIDATOS`, no `eleicao/dados.js` (nome, slogan e os 5 atributos).
+
+O número na urna sai sozinho (pulando 13, 22 e os fixos), e a urna, a apuração e o telão se ajustam ao tamanho da lista. Pra ele aparecer também no jogo de tênis, inclua o mesmo atleta em `GATUNOS` e `FICHAS` no `index.html`.
 
 ### Colocar no ar com votos de verdade (Firebase)
 Sem Firebase, o módulo roda em **modo demonstração**: os votos ficam só no navegador, bom pra ensaiar.
@@ -38,11 +46,12 @@ Sem Firebase, o módulo roda em **modo demonstração**: os votos ficam só no n
 6. Cole esse objeto em `eleicao/config.js`, no lugar de `firebase: null`.
 7. Em **Authentication > Configurações > Domínios autorizados**, confira se `alyssonmsa.github.io` está na lista.
 
-### Vídeo e capa
-Coloque os arquivos em `eleicao/media/` e aponte em `eleicao/config.js`:
-- `midia.video`: vídeo de abertura (MP4 H.264, de preferência até ~30 MB).
-- `midia.capa`: foto do Sandro com todos. Sem ela, a capa é uma montagem com as caricaturas.
-- `midia.somTecla` / `midia.somConfirma`: gravações opcionais dos sons da urna (sem elas, os sons são sintetizados).
+### Vídeo, capa e troféu
+Ficam em `eleicao/media/` e são apontados em `eleicao/config.js` (`midia`):
+- `abertura.mp4`: vídeo de abertura (MP4 H.264, de preferência até ~30 MB).
+- `capa.jpg`: Sandro com todos na quadra, com os patrocinadores.
+- `trofeu.png`: réplica do Troféu Gatuno 2026 (recortada, sem fundo), que aparece no telão com o campeão.
+- `somTecla` / `somConfirma`: gravações opcionais dos sons da urna (sem elas, os sons são sintetizados).
 
 ### Arquivos do módulo
 - `eleicao/index.html`: urna do eleitor.
