@@ -38,6 +38,15 @@ button{font:inherit;color:inherit}
 .btn{font-family:var(--display);font-size:16px;border:0;border-radius:6px;padding:12px 18px;background:var(--chalk);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
 .btn.big{font-size:18px;padding:14px 22px;background:var(--ball)}
+/* botões com ícone */
+.btn.ico{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;white-space:nowrap;line-height:1}
+.btn.ico .ico-svg{width:24px;height:24px;flex:none}
+.btn.ghost.ico{background:rgba(11,23,17,.6)}
+.btn.sec{font-size:14px;padding:9px 13px}
+.btn.sec .ico-svg{width:20px;height:20px}
+#entrar{position:relative}
+#entrar.chama{animation:chama 1.8s ease-in-out infinite}
+@keyframes chama{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 0 0 rgba(226,240,74,.55)}50%{box-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 0 10px rgba(226,240,74,0)}}
 .btn.ghost{background:rgba(0,0,0,.35);color:var(--chalk);box-shadow:inset 0 0 0 2px var(--chalk)}
 .link{background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--chalk);font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .musica-btn.off{opacity:.45;text-decoration:line-through}
@@ -99,7 +108,10 @@ html.ios-rolagem.barras #deslize{display:flex}
 #inicio.com-capa .capa-img{height:calc(100% - var(--barra))}
 #inicio{--barra:calc(66px + env(safe-area-inset-bottom, 0px))}
 #inicio.com-capa .inicio-base{position:absolute;left:0;right:0;bottom:0;height:var(--barra);margin:0;align-items:center;padding:8px max(14px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(14px, env(safe-area-inset-left));background:#0b1711;border-top:2px solid var(--fence)}
-#inicio.com-capa .inicio-base .btn.big{padding:11px 20px;font-size:17px}
+#inicio.com-capa .inicio-base .btn.big{padding:11px 18px;font-size:17px}
+#inicio.com-capa .inicio-base .acoes{gap:10px}
+#inicio.com-capa .inicio-base .links{gap:8px}
+@media (max-width: 760px){ #inicio.com-capa .btn.sec span{display:none} #inicio.com-capa .btn.sec{padding:9px} }
 #inicio.com-capa .marca,#inicio.com-capa .chip{background:rgba(11,23,17,.82)}
 @keyframes capaIn{from{opacity:0;transform:scale(1.04)}}
 /* sem a foto: montagem com as caricaturas, Sandro no meio */
@@ -117,12 +129,12 @@ html.ios-rolagem.barras #deslize{display:flex}
 .inicio-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .marca{display:flex;align-items:center;gap:10px;background:rgba(11,23,17,.72);padding:5px 14px 5px 5px;border-radius:999px}
 .marca img{width:40px;height:40px;border-radius:50%;border:2px solid var(--ball)}
-.marca span{font-family:var(--display);font-size:15px;line-height:1.05}
+.marca span{font-family:var(--display);font-size:15px;line-height:1.05;white-space:nowrap}
 .marca small{display:block;font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ball);text-transform:uppercase}
 .top-dir{display:flex;gap:8px;align-items:center}
 .top-esq{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #inicio.com-capa .inicio-base{flex-wrap:nowrap}
-#inicio.com-capa .link{font-size:16px;white-space:nowrap}
+
 .inicio-base{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 -14px -10px;padding-bottom:max(12px, env(safe-area-inset-bottom));background:linear-gradient(transparent, rgba(5,10,8,.88) 45%)}
 .inicio-base .acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .inicio-base .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -355,12 +367,12 @@ html.ios-rolagem.barras #deslize{display:flex}
     </div>
     <div class="inicio-base">
       <div class="acoes">
-        <button class="btn big" id="entrar" type="button">Entrar na Cabine Eleitoral</button>
-        <button class="link" id="verVoto" type="button">Conferir meu voto</button>
+        <button class="btn big ico" id="entrar" type="button"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v7H8z" fill="currentColor" opacity=".35"/><path d="M8 3h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 10h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 15.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Entrar na cabine e votar</span></button>
+        <button class="btn ghost ico" id="verVoto" type="button"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Meu voto</span></button>
       </div>
       <div class="links">
-        <button class="link" id="rever" type="button" hidden>Rever abertura</button>
-        <a class="link" href="../">Jogo de tênis</a>
+        <button class="btn ghost ico sec" id="rever" type="button" hidden><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg><span>Abertura</span></button>
+        <a class="btn ghost ico sec" href="../?de=eleicao"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e2f04a" stroke="currentColor" stroke-width="2"/><path d="M5.2 5.6c3.2 2.3 3.8 9.9.2 12.9M18.8 5.6c-3.2 2.3-3.8 9.9-.2 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Jogar tênis</span></a>
       </div>
     </div>
   </div>
@@ -532,6 +544,7 @@ function tick(){
   if (novo !== est){
     const antes = est; est = novo;
     $('#urna').classList.toggle('travada', est !== 'aberta');
+    $('#entrar').classList.toggle('chama', est === 'aberta');
     if (!$('#cabine').hidden){
       if (est !== 'aberta' && !['fim','votou','gravando'].includes(U.view)){ U.view = 'lacrada'; render(); }
       if (est === 'aberta' && U.view === 'lacrada'){ zerar(); }

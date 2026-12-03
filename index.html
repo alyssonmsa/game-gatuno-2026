@@ -95,6 +95,18 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .btn.big{font-size:20px;padding:16px 22px}
 .btn.alarm{background:var(--alarm);color:var(--chalk)}
+.btn.ico{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
+.btn.ico .ico-svg{width:26px;height:26px;flex:none}
+/* jogo é na vertical: celular deitado pede pra virar e pausa a partida */
+#emPe{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%, #1f3d2c, #0b1711)}
+#emPe.on{display:flex}
+#emPe .fone{width:62px;height:104px;border:5px solid var(--chalk);border-radius:12px;position:relative;animation:viraEmPe 2.4s cubic-bezier(.6,0,.3,1) infinite}
+#emPe .fone::before{content:"🎾";position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+#emPe .fone::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:4px;border-radius:2px;background:var(--chalk);transform:translateX(-50%)}
+@keyframes viraEmPe{0%,20%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+#emPe h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+#emPe p{margin:0;max-width:34ch;color:var(--muted);font-size:19px;font-weight:600}
+#emPe a{color:var(--chalk);font-weight:700}
 .btn.ghost{background:transparent;color:var(--chalk);box-shadow:inset 0 0 0 2px var(--chalk)}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .actions .btn{flex:1 1 140px}
@@ -224,6 +236,12 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
 </style>
 </head>
 <body>
+<div id="emPe" role="alert">
+  <div class="fone" aria-hidden="true"></div>
+  <h2>Vire o celular em pé</h2>
+  <p>O jogo de tênis é na vertical. A partida fica pausada até você virar.</p>
+  <a id="voltaEleicao" href="eleicao/" hidden>‹ Voltar para a Eleição</a>
+</div>
 
 <div id="app">
   <canvas id="cv" aria-label="Quadra de tênis"></canvas>
@@ -252,8 +270,8 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
       <p class="eyebrow">ATP · Troféu Gatuno de Tênis · 2026</p>
       <h1>GATUNO<br>DE <em>TÊNIS</em></h1>
       <p class="lede">Escolha um colega e tente ganhar um ponto. Só um.</p>
-      <div class="actions"><button class="btn big" id="btnPlay">Escolher adversário</button><button class="btn ghost" id="btnIntro">Ver abertura</button></div>
-      <a class="btn alarm" href="eleicao/" style="text-decoration:none;text-align:center">🗳️ Eleição Gatuno 2026</a>
+      <div class="actions"><button class="btn big ico" id="btnPlay"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e2f04a" stroke="currentColor" stroke-width="2"/><path d="M5.2 5.6c3.2 2.3 3.8 9.9.2 12.9M18.8 5.6c-3.2 2.3-3.8 9.9-.2 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Escolher adversário</span></button><button class="btn ghost ico" id="btnIntro"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg><span>Ver abertura</span></button></div>
+      <a class="btn alarm ico" href="eleicao/"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v7H8z" fill="currentColor" opacity=".35"/><path d="M8 3h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 10h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 15.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Votar na Eleição Gatuno 2026</span></a>
       <div class="sponsors" aria-label="Patrocinadores">
         <p class="sponsors-label">Patrocínio</p>
         <div class="sponsors-track"><div class="sponsors-run" id="sponsorsRun"></div></div>
@@ -1283,10 +1301,18 @@ function render(){
 }
 
 let last = performance.now();
+// celular deitado: pede pra virar em pé e pausa (tablet e computador ficam livres)
+let DEITADO = false;
+{
+  const celular = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const checar = () => { DEITADO = celular && innerWidth > innerHeight; $('#emPe').classList.toggle('on', DEITADO); };
+  ['resize', 'orientationchange'].forEach(ev => addEventListener(ev, checar)); checar();
+  if (/[?&]de=eleicao/.test(location.search)) $('#voltaEleicao').hidden = false;
+}
 function frame(now){
   const dt = Math.min(.05, (now - last)/1000); last = now;
   if (S.mode === 'menu' || S.mode === 'select'){ S.clock += dt; S.opp.x = Math.sin(S.clock*.6)*1.5; }
-  else if (S.mode !== 'end') update(dt*.92);
+  else if (S.mode !== 'end' && !DEITADO) update(dt*.92);
   render();
   // rede de segurança: se ainda assim a caricatura passar por trás do placar, o placar fica transparente
   // (o retângulo do placar é medido só no resize, pra não forçar layout a cada quadro)
