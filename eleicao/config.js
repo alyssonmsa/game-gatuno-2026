@@ -13,14 +13,15 @@
    os votos ficam só neste navegador (bom pra ensaiar, não pra eleição de verdade).
    ========================================================= */
 export default {
-  firebase: null,
-  // firebase: {
-  //   apiKey: "...",
-  //   authDomain: "seu-projeto.firebaseapp.com",
-  //   databaseURL: "https://seu-projeto-default-rtdb.firebaseio.com",
-  //   projectId: "seu-projeto",
-  //   appId: "...",
-  // },
+  firebase: {
+    apiKey: "AIzaSyAMAnTN4nms94Zv8DqqEh_378SuydmWZF0",
+    authDomain: "eleicao-gatuno.firebaseapp.com",
+    databaseURL: "https://eleicao-gatuno-default-rtdb.firebaseio.com",
+    projectId: "eleicao-gatuno",
+    storageBucket: "eleicao-gatuno.firebasestorage.app",
+    messagingSenderId: "1022756792517",
+    appId: "1:1022756792517:web:f1f7a157936b975d8628ac",
+  },
 
   // login da auditoria: o usuário digitado vira este e-mail no Firebase
   adminUsuario: 'admin_gatuno',
