@@ -27,7 +27,7 @@ function destravar(){
 ['touchend','pointerup','click','keydown'].forEach(ev => document.addEventListener(ev, destravar, true));
 document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
 
-export const setMudo = m => { mudo = m; try { localStorage.setItem('gatuno_mudo', m ? '1' : ''); } catch(e){} };
+export const setMudo = m => { mudo = m; try { localStorage.setItem('gatuno_mudo', m ? '1' : ''); } catch(e){} try { aplicarMusica(); } catch(e){} };
 export const estaMudo = () => mudo;
 try { mudo = localStorage.getItem('gatuno_mudo') === '1'; } catch(e){}
 
@@ -61,6 +61,7 @@ export const som = {
   tecla(){ if (arquivo('tecla')) return; tom(1000, .085, { tipo:'square', vol:.18, lp:3500, ataque:.002 }); },
   // fim de voto: o trinado rápido da urna ("piriri-piriri") e a nota final
   confirma(){
+    try { musica.abaixar(1.6); } catch(e){}
     if (arquivo('confirma')) return;
     const a = [1175, 1568], passo = .062;
     for (let i = 0; i < 12; i++) tom(a[i % 2], passo*.9, { tipo:'square', vol:.16, lp:4200, atraso:i*passo, ataque:.002 });
@@ -117,4 +118,81 @@ export const som = {
     };
     const t = a.currentTime; um(t, 1.05, 430, 820, 360, 1.4); um(t + 1.12, .55, 520, 900, 420, 1.1);
   },
+};
+
+/* =========================================================
+   MÚSICA DE FUNDO: chiptune original, leve, em loop (8 compassos).
+   Tudo sintetizado: melodia em onda de pulso, baixo em triângulo, chimbal de ruído.
+   ========================================================= */
+const BPM = 108, OITAVO = 60 / BPM / 2;
+const N = null;
+// melodia (notas MIDI, uma por colcheia; null = pausa/segura a anterior)
+const MELODIA = [
+  76,N,79,N,84,N,79,N,   81,N,79,76,N,N,74,N,   72,N,77,N,81,N,79,77,   74,N,76,77,79,N,N,N,
+  76,79,84,N,83,N,79,N,  81,N,84,N,81,79,76,N,  77,N,81,N,79,N,76,74,   72,N,N,N,74,N,71,N,
+];
+const BAIXOS = [48, 45, 41, 43, 48, 45, 41, 43];   // Dó, Lá menor, Fá, Sol
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+let PULSO = null, musGain = null, musTimer = 0, musPasso = 0, musProx = 0, musVolume = .55;
+let musLigada = (() => { try { return localStorage.getItem('gatuno_musica') !== 'off'; } catch(e){ return true; } })();
+let musQuer = false;
+
+function nota(f, t, dur, { tipo='square', vol=.05, lp=2400, pulso=false } = {}){
+  const a = AC, o = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter();
+  if (pulso && PULSO) o.setPeriodicWave(PULSO); else o.type = tipo;
+  o.frequency.setValueAtTime(f, t);
+  fl.type = 'lowpass'; fl.frequency.value = lp;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008);
+  g.gain.setValueAtTime(vol, t + dur*.55); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(fl).connect(g).connect(musGain); o.start(t); o.stop(t + dur + .03);
+}
+function chimbal(t){
+  const a = AC, s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = NOISE; fl.type = 'highpass'; fl.frequency.value = 7000;
+  g.gain.setValueAtTime(.012, t); g.gain.exponentialRampToValueAtTime(.0001, t + .035);
+  s.connect(fl).connect(g).connect(musGain); s.start(t, Math.random()*.5); s.stop(t + .05);
+}
+function agendar(){
+  const a = AC; if (!a || a.state !== 'running') return;
+  if (musProx < a.currentTime) musProx = a.currentTime + .05;
+  while (musProx < a.currentTime + .15){
+    const i = musPasso % MELODIA.length, compasso = Math.floor(i / 8), t = musProx;
+    const m = MELODIA[i];
+    if (m != null){
+      let seg = 1; while (seg < 3 && MELODIA[(i + seg) % MELODIA.length] == null) seg++;
+      nota(hz(m), t, OITAVO * seg * .85, { pulso:true, vol:.045, lp:2600 });
+    }
+    const r = BAIXOS[compasso], b = [r, N, r + 12, N, r + 7, N, r + 12, N][i % 8];
+    if (b != null) nota(hz(b), t, OITAVO * 1.6, { tipo:'triangle', vol:.09, lp:1200 });
+    if (i % 2 === 1) chimbal(t);
+    musPasso++; musProx += OITAVO;
+  }
+}
+function aplicarMusica(){
+  const tocar = musQuer && musLigada && !mudo;
+  if (tocar && !musTimer){
+    const a = ac(); if (!a) return;
+    if (!musGain){
+      musGain = a.createGain(); musGain.gain.value = musVolume; musGain.connect(OUT);
+      const real = new Float32Array(32), imag = new Float32Array(32);
+      for (let k = 1; k < 32; k++) imag[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * .25);   // pulso 25%
+      PULSO = a.createPeriodicWave(real, imag);
+    }
+    musProx = 0; musTimer = setInterval(agendar, 30); agendar();
+  } else if (!tocar && musTimer){
+    clearInterval(musTimer); musTimer = 0;
+  }
+}
+export const musica = {
+  tocar(){ musQuer = true; aplicarMusica(); },
+  parar(){ musQuer = false; aplicarMusica(); },
+  get ligada(){ return musLigada; },
+  alternar(){ musLigada = !musLigada; try { localStorage.setItem('gatuno_musica', musLigada ? 'on' : 'off'); } catch(e){} aplicarMusica(); return musLigada; },
+  // abaixa a música enquanto toca um som importante (ex.: confirmação da urna)
+  abaixar(seg = 1.8){
+    if (!musGain || !AC) return; const t = AC.currentTime, g = musGain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(musVolume*.2, t + .08);
+    g.setValueAtTime(musVolume*.2, t + seg); g.linearRampToValueAtTime(musVolume, t + seg + .6);
+  },
+  atualizar: aplicarMusica,   // chamar quando o mudo mudar
 };
