@@ -17,6 +17,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Eleição Gatuno">
 <title>Eleição Gatuno 2026 · Justiça Gatuna</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js" crossorigin>
+<link rel="preconnect" href="https://eleicao-gatuno-default-rtdb.firebaseio.com">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="preconnect" href="https://securetoken.googleapis.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
@@ -57,6 +64,7 @@ button{font:inherit;color:inherit}
 .chip.aberta{border-color:var(--ok)}
 .chip.aberta::before{background:var(--ok);animation:pisca 1.2s ease-in-out infinite}
 .chip.encerrada{border-color:var(--alarm)}
+.chip.conectando::before{animation:pisca .8s steps(2) infinite}
 .chip.encerrada::before{background:var(--alarm)}
 .chip .curto{display:none}
 @media (max-width: 560px){ .chip .longo{display:none} .chip .curto{display:inline} .chip{font-size:14px;padding:5px 10px} }
@@ -309,6 +317,8 @@ html.ios-rolagem.barras #deslize{display:flex}
 .view .acoes button{font:700 3.18cqw/1 var(--tela);padding:1.94cqw 3.53cqw;border-radius:1.06cqw;border:0.35cqw solid #222;background:#fff;color:#111;cursor:pointer}
 .view .acoes button.pri{background:#111;color:#fff}
 .selo{width:17.65cqw;height:17.65cqw;color:#7d7f78}
+.selo.girando{animation:spinSelo 1.6s linear infinite}
+@keyframes spinSelo{to{transform:rotate(360deg)}}
 .relogio-grande{font:700 7.41cqw/1 var(--tela);font-variant-numeric:tabular-nums}
 .aviso-voto{position:absolute;right:3.53cqw;top:3.18cqw;font-size:2.47cqw;font-weight:700;color:#1d5e33;background:#d9efdf;border:0.35cqw solid #1d5e33;border-radius:1.06cqw;padding:0.71cqw 1.59cqw}
 .cand .aviso-voto{display:none}
@@ -338,7 +348,6 @@ html.ios-rolagem.barras #deslize{display:flex}
   <button class="link" id="deslizeIgnorar" type="button">Continuar com as barras</button>
 </div>
 
-<div id="carregando"><span>Abrindo a urna…</span></div>
 
 <section id="portao" class="tela" hidden aria-label="Começar">
   <img src="../sprites/logo.png" alt="ATP Amigos Tênis Prime">
@@ -414,7 +423,7 @@ html.ios-rolagem.barras #deslize{display:flex}
 <script type="module">
 import CFG from './config.js';
 import { CARGO, PARTIDO, ATRIBUTOS, CANDIDATOS, NA_URNA, SANDRO, NUMEROS_POLITICOS, porId, porNumero, estado, relogio } from './dados.js';
-import { abrirStore, votoLocal } from './store.js';
+import { abrirStore, votoLocal, comTempo } from './store.js';
 import { som, ac, setMudo, estaMudo, musica } from './sons.js';
 import { BRASAO_SVG } from './gato.js';
 
@@ -527,27 +536,36 @@ if (modoIOS){
 if (podeCheia && ehToque && !instalado) $('#toqueTxt').textContent = 'Toque para começar em tela cheia ▸';
 
 /* ---------- dados ---------- */
-let store, cfg = null, meuVoto = votoLocal(), est = 'fechada';
-try { store = await abrirStore({ eleitor:true }); }
-catch(e){ console.error(e); $('#carregando').innerHTML = '<span>Não deu pra abrir a urna. Confira a internet e recarregue.</span>'; throw e; }
-$('#demoTag').hidden = store.modo !== 'demo';
-store.onConfig(c => { cfg = c; tick(); });
-store.onMeuVoto(v => { meuVoto = v || null; if (!$('#meuVoto').hidden) abrirMeuVoto(); if (!$('#cabine').hidden && U.view === 'vazio') render(); });
+// a página abre na hora; o banco conecta por trás. Até a configuração chegar, o estado é "conectando".
+let store = null, cfg = null, cfgRecebida = false, conexao = 'conectando', meuVoto = votoLocal(), est = 'conectando';
+const agora = () => store ? store.agora() : Date.now();
+function conectar(){
+  comTempo(abrirStore({ eleitor:true }), 25000, 'conexão').then(s => {
+    store = s; $('#demoTag').hidden = s.modo !== 'demo';
+    s.onConfig(c => { cfg = c; cfgRecebida = true; conexao = 'ok'; tick(); });
+    s.onMeuVoto(v => { meuVoto = v || null; if (!$('#meuVoto').hidden) abrirMeuVoto(); if (!$('#cabine').hidden && U.view === 'vazio') render(); });
+    setTimeout(() => { if (!cfgRecebida){ conexao = 'lenta'; tick(); } }, 12000);
+  }).catch(e => { console.warn('[eleicao]', e); conexao = 'erro'; tick(); });
+}
+conectar();
+let conexaoVista = conexao;
 
 function tick(){
-  const agora = store.agora(), novo = estado(cfg, agora);
-  const txt = novo === 'aberta' ? `<span class="longo">Votação aberta · encerra em</span><span class="curto">Encerra em</span> <b>${relogio(cfg.encerraEm - agora)}</b>`
+  const t = agora(), novo = cfgRecebida ? estado(cfg, t) : 'conectando';
+  const txt = novo === 'aberta' ? `<span class="longo">Votação aberta · encerra em</span><span class="curto">Encerra em</span> <b>${relogio(cfg.encerraEm - t)}</b>`
             : novo === 'encerrada' ? '<span class="longo">Gatunagem encerrada</span><span class="curto">Encerrada</span>'
+            : novo === 'conectando' ? (conexao === 'erro' ? 'Sem conexão' : conexao === 'lenta' ? 'Internet lenta…' : 'Conectando…')
             : '<span class="longo">Urna lacrada · aguardando abertura</span><span class="curto">Urna lacrada</span>';
   document.querySelectorAll('[data-status]').forEach(el => { el.className = 'chip ' + novo; if (el.innerHTML !== txt) el.innerHTML = txt; });
-  document.querySelectorAll('[data-relogio]').forEach(el => el.textContent = novo === 'aberta' ? relogio(cfg.encerraEm - agora) : '00:00');
+  document.querySelectorAll('[data-relogio]').forEach(el => el.textContent = novo === 'aberta' ? relogio(cfg.encerraEm - t) : '00:00');
+  if (conexao !== conexaoVista){ conexaoVista = conexao; if (!$('#cabine').hidden && U.view === 'conectando') render(); }
   if (novo !== est){
     const antes = est; est = novo;
     $('#urna').classList.toggle('travada', est !== 'aberta');
     $('#entrar').classList.toggle('chama', est === 'aberta');
     if (!$('#cabine').hidden){
-      if (est !== 'aberta' && !['fim','votou','gravando'].includes(U.view)){ U.view = 'lacrada'; render(); }
-      if (est === 'aberta' && U.view === 'lacrada'){ zerar(); }
+      if (est !== 'aberta' && !['fim','votou','gravando'].includes(U.view)){ U.view = viewTravada(); render(); }
+      if (est === 'aberta' && ['lacrada','conectando'].includes(U.view)){ zerar(); }
       if (antes === 'aberta' && est === 'encerrada') toast('Gatunagem encerrada! A urna foi lacrada.', 3500);
     }
   }
@@ -600,8 +618,8 @@ montarCapa();
 function abrirMeuVoto(){
   const box = $('#meuVoto'), c = meuVoto ? porId(meuVoto.c) : null;
   const hora = meuVoto?.t ? new Date(meuVoto.t).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '';
-  const rodape = est === 'aberta' ? `Você pode trocar seu voto até o fim da gatunagem (faltam ${relogio(cfg.encerraEm - store.agora())}).`
-               : est === 'encerrada' ? 'Gatunagem encerrada. Esse é o seu voto final.' : 'A votação ainda não abriu.';
+  const rodape = est === 'aberta' ? `Você pode trocar seu voto até o fim da gatunagem (faltam ${relogio(cfg.encerraEm - agora())}).`
+               : est === 'encerrada' ? 'Gatunagem encerrada. Esse é o seu voto final.' : est === 'conectando' ? 'Conectando à Justiça Gatuna…' : 'A votação ainda não abriu.';
   box.innerHTML = `<div class="recibo">
     <h3 id="mvTit">JUSTIÇA GATUNA</h3>
     <p class="sub">Eleição Gatuno 2026 · ${esc(CARGO)}<br>Comprovante de voto (só pra você)</p>
@@ -640,6 +658,7 @@ function piscarTecla(k){ const b = document.querySelector(`.tecla[data-k="${k}"]
 function tecla(k){
   ac();
   if (['gravando','fim'].includes(U.view)) return;
+  if (est === 'conectando'){ som.erro(); return alerta('Ainda conectando à Justiça Gatuna. Só um instante.'); }
   if (est !== 'aberta' || U.view === 'lacrada'){ som.erro(); return alerta(est === 'encerrada' ? 'Gatunagem encerrada. A urna está lacrada.' : 'A urna ainda está lacrada. Aguarde a auditoria abrir a votação.'); }
   if (U.view === 'votou'){ if (k === 'corrige' || /^\d$/.test(k)) { zerar(); if (/^\d$/.test(k)) tecla(k); } return; }
   if (/^\d$/.test(k)){
@@ -656,7 +675,8 @@ function tecla(k){
   if (k === 'confirma') confirmar();
 }
 
-function zerar(){ U.dig = ''; U.view = est === 'aberta' ? 'vazio' : 'lacrada'; U.idx = -1; U.radar = null; render(); }
+const viewTravada = () => est === 'conectando' ? 'conectando' : 'lacrada';
+function zerar(){ U.dig = ''; U.view = est === 'aberta' ? 'vazio' : viewTravada(); U.idx = -1; U.radar = null; render(); }
 
 function mostrarNumero(){
   if (NUMEROS_POLITICOS.includes(U.dig)){ U.view = 'politica'; render(); setTimeout(() => som.politica(), 150); return; }
@@ -687,16 +707,20 @@ async function confirmar(){
   const c = NA_URNA[U.idx];
   if (c.confiscado){ som.erro(); return alerta('Candidatura CONFISCADA. O Sandro ensinou todo mundo a roubar, então não pode concorrer. Escolha outro gatuno.'); }
   if (meuVoto && meuVoto.c === c.id){ som.erro(); return alerta(`Você já votou no ${c.nome}. O voto continua com ele.`); }
+  if (!store){ som.erro(); return alerta('Ainda conectando à Justiça Gatuna. Tente de novo em instantes.'); }
   U.view = 'gravando'; render();
+  const lento = setTimeout(() => { if (U.view === 'gravando') $('#lcd .peq').textContent = 'Internet lenta: ainda gravando. Não saia da cabine.'; }, 5000);
   try {
-    meuVoto = await store.votar(c.id);
+    meuVoto = await comTempo(store.votar(c.id), 30000, 'voto');
     som.confirma(); U.view = 'fim'; render();
     setTimeout(() => { if (U.view === 'fim'){ U.view = 'votou'; render(); } }, 2400);
   } catch(e){
     console.warn(e); som.erro();
     U.view = 'cand'; render();
-    alerta(est !== 'aberta' ? 'A votação acabou de ser encerrada. Seu voto não entrou.' : 'Não consegui gravar seu voto. Confira a internet e aperte CONFIRMA de novo.');
-  }
+    alerta(est !== 'aberta' ? 'A votação acabou de ser encerrada. Seu voto não entrou.'
+         : /tempo esgotado/.test(e.message) ? 'A internet está muito lenta e o voto não foi confirmado. Confira a conexão e aperte CONFIRMA de novo.'
+         : 'Não consegui gravar seu voto. Confira a internet e aperte CONFIRMA de novo.');
+  } finally { clearTimeout(lento); }
 }
 
 function alerta(msg){
@@ -781,8 +805,18 @@ function render(){
       h = `<div class="view centro">
         <img class="votou-foto" src="${c?.rosto}" alt="">
         <div class="media">VOTO REGISTRADO: ${esc(c?.nome || '')} (${c?.numero || ''})</div>
-        <div class="peq">Até o fim da gatunagem você pode trocar seu voto. Faltam <b data-relogio>${relogio((cfg?.encerraEm || 0) - store.agora())}</b>.</div>
+        <div class="peq">Até o fim da gatunagem você pode trocar seu voto. Faltam <b data-relogio>${relogio((cfg?.encerraEm || 0) - agora())}</b>.</div>
         <div class="acoes"><button class="pri" type="button" data-a="sair">Sair da cabine</button><button type="button" data-a="trocar">Trocar voto</button></div></div>`;
+      break;
+    }
+    case 'conectando': {
+      const ruim = conexao === 'erro' || conexao === 'lenta';
+      h = `<div class="view centro">
+        <div class="selo${ruim ? '' : ' girando'}">${BRASAO_SVG}</div>
+        <div class="media">${conexao === 'erro' ? 'SEM CONEXÃO' : 'CONECTANDO À URNA…'}</div>
+        <div class="peq">${conexao === 'erro' ? 'Não consegui falar com a Justiça Gatuna. Confira a internet e tente de novo.'
+                         : conexao === 'lenta' ? 'A internet está lenta. Aguarde mais um pouco ou tente de novo.' : 'Só um instante.'}</div>
+        ${ruim ? '<div class="acoes"><button class="pri" type="button" data-a="tentar">Tentar de novo</button></div>' : ''}</div>`;
       break;
     }
     case 'lacrada': {
@@ -800,6 +834,7 @@ function render(){
   lcd.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => irPara(+b.dataset.i, 1)));
   lcd.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => irPara((U.idx < 0 ? (+b.dataset.nav > 0 ? -1 : 0) : U.idx) + +b.dataset.nav, +b.dataset.nav)));
   lcd.querySelector('[data-a="sair"]')?.addEventListener('click', sairCabine);
+  lcd.querySelector('[data-a="tentar"]')?.addEventListener('click', () => { location.hash = 'cabine'; location.reload(); });
   lcd.querySelector('[data-a="trocar"]')?.addEventListener('click', () => { som.tecla(); zerar(); });
   if (U.view === 'cand') animarRadar(NA_URNA[U.idx].ficha);
   else U.radar = null;
@@ -854,7 +889,7 @@ window.addEventListener('keydown', e => {
 function entrarCabine(gesto = true){
   ac(); if (gesto) telaCheia();
   U.dig = ''; U.idx = -1; U.radar = null;
-  U.view = est === 'aberta' ? 'vazio' : 'lacrada';
+  U.view = est === 'aberta' ? 'vazio' : viewTravada();
   mostrar('#cabine'); render();
 }
 function sairCabine(){ clearTimeout(U.digitando); mostrar('#inicio'); }
@@ -863,7 +898,6 @@ $('#sair').addEventListener('click', sairCabine);
 
 /* ---------- começo ---------- */
 tick();
-$('#carregando').remove();
 if (CFG.midia?.video){
   vid.src = CFG.midia.video; if (CFG.midia.capa) vid.poster = CFG.midia.capa;
   $('#rever').hidden = false;

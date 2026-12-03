@@ -228,6 +228,8 @@ input:focus{border-color:var(--ball);outline:none}
 </head>
 <body>
 
+<p id="conectandoAdm" style="text-align:center;margin-top:40vh;font-weight:700;font-size:20px">Conectando ao banco da eleição…</p>
+
 <section id="login" hidden>
   <form class="login-card" id="fLogin" autocomplete="on">
     <img src="../sprites/logo.png" alt="">
@@ -327,7 +329,7 @@ input:focus{border-color:var(--ball);outline:none}
 <script type="module">
 import CFG from './config.js';
 import { CANDIDATOS, SANDRO, porId, estado, relogio, apurar } from './dados.js';
-import { abrirStore } from './store.js';
+import { abrirStore, comTempo } from './store.js';
 import { som, ac, setMudo, estaMudo } from './sons.js';
 import { GATO_SVG } from './gato.js';
 
@@ -337,7 +339,10 @@ const hora = t => t ? new Date(t).toLocaleTimeString('pt-BR', { hour:'2-digit', 
 let toastT = 0;
 function toast(msg, ms = 2800){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
 
-const store = await abrirStore();
+let store;
+try { store = await comTempo(abrirStore(), 25000, 'conexão'); }
+catch(e){ $('#conectandoAdm').textContent = 'Não consegui conectar ao banco. Confira a internet e recarregue a página.'; throw e; }
+$('#conectandoAdm').remove();
 document.querySelectorAll('.modo').forEach(el => { el.className = store.modo === 'demo' ? 'demo' : 'fb'; el.textContent = store.modo === 'demo' ? 'Modo demonstração' : 'Firebase'; el.title = store.modo === 'demo' ? 'Sem Firebase: votos só deste navegador' : 'Votos compartilhados'; });
 
 let cfg = null, votos = {}, rev = null, admin = false, unsubs = [];

@@ -24,6 +24,11 @@ export function votoLocal(){
   try { return JSON.parse(localStorage.getItem(LOCAL_VOTO)) || null; } catch(e){ return null; }
 }
 
+// promessa com limite de tempo (rede lenta não pode travar a tela pra sempre)
+export function comTempo(p, ms, nome = 'operação'){
+  let t; return Promise.race([p, new Promise((_, rej) => t = setTimeout(() => rej(new Error(nome + ': tempo esgotado')), ms))]).finally(() => clearTimeout(t));
+}
+
 export async function abrirStore({ eleitor = false } = {}){
   return CFG.firebase ? firebaseStore(eleitor) : demoStore();
 }
@@ -34,14 +39,24 @@ async function firebaseStore(eleitor){
     import(FB + 'firebase-app.js'), import(FB + 'firebase-database.js'), import(FB + 'firebase-auth.js'),
   ]);
   const app = initializeApp(CFG.firebase);
-  const db = D.getDatabase(app), auth = A.getAuth(app);
+  const db = D.getDatabase(app);
+  // initializeAuth sem o módulo de popup/redirect do Google: carrega menos e não abre o iframe de login
+  const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   const R = p => D.ref(db, 'eleicao/' + p);
 
   let offset = 0;
   D.onValue(D.ref(db, '.info/serverTimeOffset'), s => offset = s.val() || 0);
 
-  let user = await new Promise(res => { const u = A.onAuthStateChanged(auth, x => { u(); res(x); }); });
-  if (eleitor && !user){ user = (await A.signInAnonymously(auth)).user; }
+  // login do eleitor em segundo plano: a página não espera por ele
+  const estadoPronto = comTempo(auth.authStateReady(), 6000, 'login salvo').catch(() => {});
+  let loginEleitor = null;
+  const garantirEleitor = () => loginEleitor ??= (async () => {
+    await estadoPronto;
+    if (!auth.currentUser) await comTempo(A.signInAnonymously(auth), 20000, 'login anônimo');
+    return auth.currentUser;
+  })().catch(e => { loginEleitor = null; throw e; });
+  if (eleitor) garantirEleitor().catch(e => console.warn('[eleicao]', e.message));
+  else await estadoPronto;
 
   const isAdmin = u => !!(u && u.email && u.email.toLowerCase() === CFG.adminEmail.toLowerCase());
   const sub = (p, cb) => D.onValue(R(p), s => cb(s.val()), e => console.warn('[eleicao]', p, e.message));
@@ -53,13 +68,19 @@ async function firebaseStore(eleitor){
 
     onConfig: cb => sub('config', cb),
 
+    // segue o voto deste aparelho assim que o login anônimo estiver pronto
     onMeuVoto(cb){
-      if (!auth.currentUser) { cb(null); return () => {}; }
-      return sub('votos/' + auth.currentUser.uid, v => { guardarVotoLocal(v); cb(v); });
+      let parar = () => {}, uid = null;
+      const fim = A.onAuthStateChanged(auth, u => {
+        if ((u?.uid || null) === uid) return;
+        parar(); uid = u?.uid || null; parar = () => {};
+        if (uid) parar = sub('votos/' + uid, v => { guardarVotoLocal(v); cb(v); });
+      });
+      return () => { fim(); parar(); };
     },
     async votar(c){
       if (!IDS_VALIDOS.includes(c)) throw new Error('candidato inválido');
-      if (!auth.currentUser) await A.signInAnonymously(auth);
+      await garantirEleitor();
       await D.set(R('votos/' + auth.currentUser.uid), { c, t: D.serverTimestamp() });
       const v = { c, t: Date.now() + offset }; guardarVotoLocal(v); return v;
     },
