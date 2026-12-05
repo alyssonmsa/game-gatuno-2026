@@ -57,6 +57,7 @@ export function apurar(votos){
   for (const v of Object.values(votos || {})) if (v && tot[v.c] != null) tot[v.c]++;
   const lista = CANDIDATOS.map(c => ({ id:c.id, votos:tot[c.id] }))
     .sort((a, b) => b.votos - a.votos || porId(a.id).nome.localeCompare(porId(b.id).nome));
-  lista.forEach((r, i) => r.pos = i && lista[i-1].votos === r.votos ? lista[i-1].pos : i + 1);
+  // empate divide a posição; quem não teve voto fica sem posição (pos = null)
+  lista.forEach((r, i) => r.pos = !r.votos ? null : i && lista[i-1].votos === r.votos ? lista[i-1].pos : i + 1);
   return lista;
 }

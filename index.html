@@ -376,7 +376,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
   </section>
 </div>
 
-<script src="gatunos.js?v=2026120503"></script>
+<script src="gatunos.js?v=2026120504"></script>
 <script>
 /* =========================================================
    PERSONAGENS — o cadastro fica em gatunos.js (usado também pela eleição).
@@ -1527,6 +1527,49 @@ window.addEventListener('keydown', e => { if (!$('#intro').hidden && (e.key === 
 
 resetStats(); loadAvatars(); loadSponsors(); buildSelect(); buildCourts(); resize(); introOpen();
 requestAnimationFrame(frame);
+
+/* =========================================================
+   MODO DEMONSTRAÇÃO (?demo=1): o jogo joga sozinho. Usado no Modo TV da eleição.
+   Escolhe adversário e quadra ao acaso, um "jogador automático" desliza o dedo
+   (às vezes erra), protesta no roubo e passa pro próximo ponto. Sem som.
+   ========================================================= */
+if (/[?&]demo=1/.test(location.search)){
+  document.body.classList.add('demo');
+  const css = document.createElement('style');
+  css.textContent = 'body.demo #intro,body.demo #btnQuit,body.demo .sound-btn,body.demo #hint,body.demo #emPe{display:none!important}';
+  document.head.appendChild(css);
+  setMuted(true);
+  const sorteia = l => l[Math.floor(Math.random()*l.length)];
+  function novaPartida(){
+    setQuadra(sorteia(Object.keys(QUADRAS)));
+    startMatch(sorteia(GATUNOS));
+  }
+  clearInterval(IN.timer); $('#intro').hidden = true;
+  setTimeout(novaPartida, 500);
+  let fimAgendado = false, rouboAgendado = false;
+  setInterval(() => {
+    const b = S.ball;
+    // jogador automático: desliza quando a bola chega perto (1 tentativa por bola)
+    if (S.mode === 'rally' && b && !b.dead && !S.swipe && b.last === 'opp' && b.side === 'me' && b.bounces >= 1 && b.z <= PZ + .6 && b.demoTentou !== S.rally){
+      b.demoTentou = S.rally;
+      if (Math.random() > .15){
+        S.swipe = { dx:rand(-.3, .3)*W, len:H*rand(.17, .3), tap:false, time:S.clock, checked:false };
+        if (!S.me.swing) S.me.swing = .001;
+      }
+    }
+    // roubo: protesta (em vão) e segue
+    if (!$('#cheatCard').hidden && !rouboAgendado){
+      rouboAgendado = true;
+      setTimeout(() => { if (!$('#cheatCard').hidden) $('#btnProtest').click(); }, 1600);
+      setTimeout(() => { rouboAgendado = false; if (!$('#cheatCard').hidden) $('#btnNext').click(); }, 4300);
+    }
+    // fim da partida: mostra o placar final e começa outra contra outro gatuno
+    if (S.mode === 'end' && !fimAgendado){
+      fimAgendado = true;
+      setTimeout(() => { fimAgendado = false; novaPartida(); }, 5000);
+    }
+  }, 30);
+}
 </script>
 </body>
 </html>

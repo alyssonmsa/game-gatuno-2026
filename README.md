@@ -31,7 +31,10 @@ Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**
 - **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa, confete e o Troféu Gatuno 2026.
 
 ### Modo TV
-Vitrine automática pra TV deitada enquanto a votação está aberta, sem precisar de ninguém mexendo: vídeo de abertura, chamada pra votar com QR code e contagem regressiva, "Horário Gatuno Gratuito" com cada candidato (caricatura, número, slogan e atributos), uma urna votando sozinha e o Sandro confiscado. Patrocinadores passam numa faixa embaixo. Um clique em "Iniciar" libera o som e a tela cheia; sem clique, começa mudo em 10 segundos. Se a auditoria estiver logada no mesmo navegador, mostra o total de votos (sem revelar quem está ganhando). Na hora do resultado, troque pro telão da auditoria.
+Vitrine automática pra TV deitada enquanto a votação está aberta, sem precisar de ninguém mexendo: vídeo de abertura, chamada pra votar com QR code e contagem regressiva, "Horário Gatuno Gratuito" com cada candidato (caricatura, número, slogan e atributos), uma urna votando sozinha, o Sandro confiscado e o jogo de tênis jogando sozinho dentro de um celular (o jogo tem um modo demonstração em `?demo=1`). Patrocinadores passam numa faixa embaixo. Um clique em "Iniciar" libera o som e a tela cheia; sem clique, começa mudo em 10 segundos. Se a auditoria estiver logada no mesmo navegador, mostra o total de votos (sem revelar quem está ganhando). Na hora do resultado, troque pro telão da auditoria.
+
+### Quem não recebe voto
+Na revelação, quem ficou com 0 votos aparece sem posição ("—", 0 votos) e nunca sobe no pódio: degrau sem dono fica vazio ("sem votos"). Se ninguém votar, a faixa diz "NINGUÉM VOTOU!". Empate de 4 ou mais no topo vira "EMPATE ENTRE N GATUNOS".
 
 ### Incluir outro atleta (jogo e eleição)
 Os atletas ficam num cadastro só, `gatunos.js`, que o jogo e a eleição usam.
