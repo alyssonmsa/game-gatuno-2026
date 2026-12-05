@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1711">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../sprites/logo.png">
+<title>Modo TV · Eleição Gatuno 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<style>
+/* Modo TV: vitrine automática pra TV deitada (16:9). Palco fixo de 1600x900, escalado pra tela. */
+:root{
+  --night:#0f2219; --board:#13291d; --fence:#1c3a2a; --chalk:#f6efe3; --ball:#e2f04a; --alarm:#ff4f3a; --ok:#5fd38a; --ink:#0b1711; --muted:#a9bfae; --clay:#c4623a; --gold:#f5c542;
+  --display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --body:'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --tela:Arial, Helvetica, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080a;color:var(--chalk);font-family:var(--body);cursor:default}
+body.sem-mouse{cursor:none}
+.palco{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 110%, rgba(226,240,74,.10), transparent 70%), radial-gradient(ellipse at 50% -10%, #1c4430 0%, #0b1711 60%, #05080a 100%)}
+.palco::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 120px);pointer-events:none}
+
+/* topo */
+.topo{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:5;background:linear-gradient(180deg, rgba(5,8,10,.75), transparent)}
+.marca{display:flex;align-items:center;gap:18px}
+.marca img{width:78px;height:78px;border-radius:50%;border:4px solid var(--ball)}
+.marca p{margin:0;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--ball)}
+.marca h1{margin:2px 0 0;font-family:var(--display);font-weight:400;font-size:38px;line-height:1}
+.topo-dir{display:flex;gap:14px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:10px 22px;border-radius:999px;background:rgba(0,0,0,.6);border:3px solid var(--muted);font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.chip::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--muted)}
+.chip.aberta{border-color:var(--ok)} .chip.aberta::before{background:var(--ok);animation:pisca 1.2s ease-in-out infinite}
+.chip.encerrada{border-color:var(--alarm)} .chip.encerrada::before{background:var(--alarm)}
+.chip b{font-family:var(--display);font-weight:400;color:var(--ball);letter-spacing:0;font-variant-numeric:tabular-nums}
+.chip.votos{border-color:var(--ball)} .chip.votos::before{display:none}
+@keyframes pisca{50%{opacity:.25}}
+
+/* patrocinadores */
+.patro{position:absolute;left:0;right:0;bottom:0;height:112px;z-index:5;background:rgba(5,8,10,.85);border-top:3px solid var(--fence);display:flex;align-items:center;overflow:hidden}
+.patro .rotulo{flex:none;height:100%;display:grid;place-items:center;padding:0 26px;background:var(--ink);font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--ball);z-index:1;box-shadow:12px 0 20px rgba(5,8,10,.9)}
+.patro .trilho{display:flex;gap:22px;padding-left:22px;animation:corre 38s linear infinite;width:max-content}
+.patro .placa{width:210px;height:80px;border-radius:10px;display:grid;place-items:center;padding:10px 16px;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.patro .placa img{max-width:178px;max-height:60px;object-fit:contain;display:block}
+@keyframes corre{to{transform:translateX(-50%)}}
+.progresso{position:absolute;left:0;bottom:112px;height:5px;background:var(--ball);z-index:6;width:0}
+
+/* QR no canto */
+.qr-canto{position:absolute;right:34px;bottom:134px;z-index:4;width:206px;background:var(--chalk);color:var(--ink);border-radius:14px;padding:12px 12px 10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .5s, transform .5s}
+.qr-canto img{width:100%;display:block;border-radius:6px}
+.qr-canto b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.05;margin-top:8px}
+.qr-canto span{font-weight:700;font-size:16px}
+.qr-canto.fora{opacity:0;transform:translateY(30px)}
+
+/* cenas */
+.cena-area{position:absolute;left:0;right:0;top:104px;bottom:112px}
+.cena{position:absolute;inset:0;animation:cenaIn .6s cubic-bezier(.2,.9,.3,1) both}
+.cena.saindo{animation:cenaOut .45s ease-in both}
+@keyframes cenaIn{from{opacity:0;transform:translateX(60px)}}
+@keyframes cenaOut{to{opacity:0;transform:translateX(-60px)}}
+.surge{animation:surge .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes surge{from{opacity:0;transform:translateY(30px)}}
+.eyebrow{margin:0;font-weight:800;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--ball)}
+
+/* vídeo em tela cheia */
+#videoCena{position:absolute;inset:0;z-index:20;background:#000;display:none}
+#videoCena.on{display:block}
+#videoCena video{width:100%;height:100%;object-fit:contain}
+
+/* cena: vote agora */
+.vote .txt{position:absolute;left:70px;top:30px;width:900px}
+.vote h2{margin:10px 0 0;font-family:var(--display);font-weight:400;font-size:84px;line-height:.98;text-shadow:6px 6px 0 var(--clay)}
+.vote h2 em{font-style:normal;color:var(--ball)}
+.vote ol{margin:26px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.vote li{display:flex;align-items:center;gap:16px;font-weight:700;font-size:32px}
+.vote li i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ball);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:26px;flex:none}
+.relogio{margin-top:26px;display:flex;align-items:baseline;gap:18px}
+.relogio span{font-weight:800;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.relogio b{font-family:var(--display);font-weight:400;font-size:92px;line-height:1;color:var(--ball);font-variant-numeric:tabular-nums}
+.vote .qr{position:absolute;right:110px;top:36px;width:420px;background:var(--chalk);color:var(--ink);border-radius:20px;padding:20px 20px 16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);transform:rotate(2deg)}
+.vote .qr img{width:100%;display:block}
+.vote .qr b{display:block;font-family:var(--display);font-weight:400;font-size:30px;margin-top:10px}
+.vote .qr span{font-weight:700;font-size:19px;color:#3a4a40}
+.rostos{position:absolute;left:70px;right:620px;bottom:26px;display:flex;gap:14px;flex-wrap:wrap}
+.rostos div{display:flex;flex-direction:column;align-items:center;gap:4px;animation:surge .5s cubic-bezier(.2,1.3,.4,1) both}
+.rostos img{width:74px;height:74px;border-radius:50%;border:4px solid var(--chalk);background:var(--board);object-fit:cover}
+.rostos span{font-family:var(--display);font-size:18px;color:var(--ball)}
+
+/* cena: horário gatuno gratuito (candidato) */
+.cand .fundo{position:absolute;left:-120px;top:-60px;width:820px;height:820px;border-radius:50%;opacity:.35;background:repeating-conic-gradient(var(--c) 0 10deg, transparent 10deg 22deg);-webkit-mask-image:radial-gradient(circle, #000 20%, transparent 70%);mask-image:radial-gradient(circle, #000 20%, transparent 70%);animation:gira 30s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.cand .corpo{position:absolute;left:90px;bottom:0;height:640px;max-width:520px;object-fit:contain;object-position:bottom;
+  filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(12px 14px 0 rgba(0,0,0,.45));
+  animation:entraCorpo .9s cubic-bezier(.2,1.3,.4,1) both, respira 3.6s 1s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes entraCorpo{from{transform:translateX(-140%) rotate(-10deg)}}
+@keyframes respira{50%{transform:scale(1.02) rotate(-1deg)}}
+.cand .info{position:absolute;left:660px;top:20px;width:660px}
+.tag-hgg{display:inline-block;font-family:'Bangers', var(--display);font-size:34px;letter-spacing:.05em;color:#fff;background:#d6202f;border:4px solid var(--ink);padding:2px 16px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg)}
+.numero{display:flex;align-items:center;gap:14px;margin-top:16px}
+.numero span{font-weight:800;font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.numero b{width:74px;height:94px;display:grid;place-items:center;background:var(--chalk);color:var(--ink);border-radius:8px;font:700 70px/1 var(--tela);box-shadow:0 6px 0 rgba(0,0,0,.4);animation:digito .5s cubic-bezier(.2,1.5,.4,1) both}
+.numero b + b{animation-delay:.15s}
+@keyframes digito{from{transform:rotateX(90deg);opacity:0}}
+.cand h2{margin:12px 0 0;font-family:var(--display);font-weight:400;font-size:76px;white-space:nowrap;line-height:1;text-transform:uppercase;color:var(--chalk);text-shadow:6px 6px 0 var(--c)}
+.cand .partido{margin:6px 0 0;white-space:nowrap;font-weight:800;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cand .partido b{color:var(--ball)}
+.cand .slogan{margin:10px 0 0;font-weight:700;font-style:italic;font-size:30px;line-height:1.15;max-width:640px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.barras{margin-top:16px;display:flex;flex-direction:column;gap:7px;width:600px}
+.barra{display:grid;grid-template-columns:200px 1fr 62px;white-space:nowrap;align-items:center;gap:14px;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.barra .t{height:18px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden}
+.barra .t i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg, var(--clay), var(--ball));transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+.barra.max .t i{background:linear-gradient(90deg, #ff7a3a, var(--alarm))}
+.barra .v{font-family:var(--display);font-weight:400;font-size:24px;text-align:right;color:var(--ball)}
+.cand .comovotar{margin-top:14px;font-weight:700;font-size:24px;color:var(--muted)}
+.cand .comovotar b{color:var(--chalk);font-family:var(--display);font-weight:400}
+
+/* cena: urna votando sozinha */
+.demo .titulo{position:absolute;left:1040px;top:40px;width:300px}
+.demo .titulo h2{margin:10px 0 0;font-family:var(--display);font-weight:400;font-size:52px;line-height:1}
+.demo .passos{margin:24px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.demo .passos li{font-weight:700;font-size:26px;line-height:1.15;color:var(--muted);transition:color .3s, transform .3s}
+.demo .passos li.on{color:var(--chalk);transform:translateX(8px)}
+.demo .passos li b{color:var(--ball)}
+.mini-urna{position:absolute;left:70px;top:40px;width:930px;height:470px;border-radius:26px;background:linear-gradient(180deg, #ebe6d8, #e4dfd1 60%, #cfc9b8);box-shadow:0 14px 0 #a9a392, 0 30px 50px rgba(0,0,0,.55);display:grid;grid-template-columns:560px 1fr;gap:24px;padding:24px}
+.mini-urna .moldura{background:#3b3e42;border-radius:16px;padding:14px}
+.mini-urna .lcd{position:relative;height:100%;background:#eef0ea;color:#161616;border-radius:6px;font-family:var(--tela);padding:20px 24px;overflow:hidden}
+.mini-urna .painel{display:flex;flex-direction:column;gap:12px}
+.mini-urna .jg{text-align:center;font:900 26px/1 Georgia, serif;color:#2a2a2a;padding:8px 0 10px;border-bottom:3px solid #b7b09d}
+.mini-urna .tecl{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;background:#2b2c2e;border-radius:12px;padding:14px 22px}
+.mini-urna .k{border-radius:8px;background:linear-gradient(180deg, #333436, #1d1d1f);color:#fff;font:700 30px/1 var(--tela);display:grid;place-items:center;box-shadow:0 5px 0 #000;transition:transform .08s, box-shadow .08s}
+.mini-urna .k.zero{grid-column:2}
+.mini-urna .k.on{transform:translateY(4px);box-shadow:0 1px 0 #000;background:#555}
+.mini-urna .esp{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;align-items:end}
+.mini-urna .esp .k{color:#111;font-size:16px;font-weight:800;height:54px}
+.mini-urna .esp .br{background:linear-gradient(180deg, #fff, #e8e8e8)}
+.mini-urna .esp .co{background:linear-gradient(180deg, #ff9a45, #ef7d22)}
+.mini-urna .esp .cf{background:linear-gradient(180deg, #2ec267, #17a34a);height:68px}
+.mini-urna .esp .k.on{filter:brightness(.8)}
+.lcd .sv{font-size:17px;font-weight:700}
+.lcd .cg{font-size:30px;font-weight:700;margin:4px 0 12px 50px}
+.lcd .nm{display:flex;align-items:center;gap:8px;font-size:20px}
+.lcd .cx{width:38px;height:48px;border:2px solid #222;display:grid;place-items:center;font-size:36px;font-weight:700;background:#fff}
+.lcd .cx.cur{animation:cursor 1s steps(2) infinite}
+@keyframes cursor{50%{background:#222}}
+.lcd .dados{margin-top:16px;font-size:20px;line-height:1.5}
+.lcd .dados b{font-size:26px;text-transform:uppercase}
+.lcd .foto{position:absolute;right:20px;top:20px;width:150px;height:220px;border:2px solid #222;background:#e3e4de;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.lcd .foto img{height:94%;filter:grayscale(1) contrast(1.2);animation:fotoIn .4s ease-out}
+@keyframes fotoIn{from{transform:translateX(60%);opacity:0}}
+.lcd .rod{position:absolute;left:24px;right:24px;bottom:14px;border-top:2px solid #222;padding-top:8px;font-size:15px;line-height:1.35}
+.lcd .fim{position:absolute;inset:0;display:grid;place-items:center;font:700 170px/1 var(--tela);color:#8e9089;animation:fimIn .4s ease-out}
+@keyframes fimIn{from{transform:scale(.6);opacity:0}}
+
+/* cena: Sandro confiscado */
+.sandro .corpo{position:absolute;left:180px;bottom:0;height:640px;filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(12px 14px 0 rgba(0,0,0,.45));animation:entraCorpo .9s cubic-bezier(.2,1.3,.4,1) both}
+.carimbo{position:absolute;left:150px;top:230px;z-index:2;font-family:var(--display);font-size:78px;color:#e0241d;border:10px double #e0241d;padding:6px 26px;background:rgba(255,255,255,.85);transform:rotate(-14deg);animation:carimbo .4s 1s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes carimbo{from{transform:rotate(-14deg) scale(3.4);opacity:0}}
+.sandro .info{position:absolute;left:760px;top:40px;width:560px}
+.sandro h2{margin:10px 0 0;font-family:var(--display);font-weight:400;font-size:80px;line-height:1}
+.sandro .num{font-weight:800;font-size:30px;letter-spacing:.12em;color:var(--muted);margin-top:8px}
+.sandro p.t{margin:22px 0 0;font-weight:700;font-size:36px;line-height:1.2}
+.sandro p.t b{color:var(--alarm)}
+
+/* cena: encerrada / fechada */
+.aviso{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding-right:240px}
+.aviso h2{margin:0;font-family:var(--display);font-weight:400;font-size:100px;line-height:1;text-shadow:7px 7px 0 var(--clay)}
+.aviso p{margin:0;font-weight:700;font-size:40px;color:var(--muted)}
+.gatos{display:flex;gap:26px;margin-top:20px}
+.gatos svg{width:92px;height:114px;animation:surge .5s cubic-bezier(.2,1.3,.4,1) both, pula 1.6s ease-in-out infinite}
+.gatos .gato-corpo{fill:#020403;stroke:rgba(226,240,74,.35);stroke-width:1.2}
+.gatos .gato-olho{fill:var(--ball)} .gatos .gato-pupila{fill:#020403}
+@keyframes pula{50%{translate:0 -10px}}
+
+/* início (libera som e tela cheia) */
+#inicio{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(5,8,10,.82);text-align:center;cursor:pointer}
+#inicio h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,56px)}
+#inicio button{font-family:var(--display);font-size:clamp(18px,2vw,26px);border:0;border-radius:10px;padding:16px 30px;background:var(--ball);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+#inicio p{margin:0;color:var(--muted);font-weight:700;font-size:clamp(15px,1.5vw,20px)}
+.controles{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:8px;background:rgba(5,8,10,.85);border:2px solid var(--fence);border-radius:999px;padding:6px 8px;transition:opacity .4s}
+body.sem-mouse .controles{opacity:0;pointer-events:none}
+.controles button,.controles a{font:700 15px/1 var(--body);color:var(--chalk);background:transparent;border:2px solid var(--chalk);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="palco" id="palco">
+  <header class="topo">
+    <div class="marca"><img src="../sprites/logo.png" alt=""><div><p>Justiça Gatuna</p><h1>Eleição Gatuno 2026</h1></div></div>
+    <div class="topo-dir"><span class="chip votos" id="chipVotos" hidden></span><span class="chip" id="chipStatus">Conectando…</span></div>
+  </header>
+  <div class="cena-area" id="area"></div>
+  <aside class="qr-canto" id="qrCanto"><img src="media/qr-votar.png" alt="QR code da votação"><b>Vote pelo celular</b><span>Aponte a câmera</span></aside>
+  <div class="progresso" id="progresso"></div>
+  <footer class="patro"><div class="rotulo">Patrocínio</div><div class="trilho" id="trilho"></div></footer>
+  <div id="videoCena"><video id="vid" playsinline muted preload="auto"></video></div>
+</div>
+
+<div id="inicio">
+  <h1>Modo TV · Eleição Gatuno 2026</h1>
+  <button type="button" id="btnIniciar">▶ Iniciar com som e tela cheia</button>
+  <p>Começa sozinho, sem som, em <span id="contaInicio">10</span> segundos.</p>
+</div>
+
+<div class="controles">
+  <button type="button" id="cProx">Próxima cena ▶</button>
+  <button type="button" id="cSom">🔇</button>
+  <button type="button" id="cCheia">⛶</button>
+  <a href="auditoria.html">Auditoria</a>
+</div>
+
+<!-- versão dos arquivos: troque o v= a cada publicação pra nenhum navegador misturar arquivo velho com novo -->
+<script type="importmap">
+{ "imports": {
+  "./config.js": "./config.js?v=2026120503",
+  "./dados.js": "./dados.js?v=2026120503",
+  "./store.js": "./store.js?v=2026120503",
+  "./sons.js": "./sons.js?v=2026120503",
+  "./gato.js": "./gato.js?v=2026120503",
+  "../gatunos.js": "../gatunos.js?v=2026120503"
+} }
+</script>
+<script type="module">
+import CFG from './config.js';
+import { CARGO, PARTIDO, ATRIBUTOS, CANDIDATOS, SANDRO, PATROCINADORES, estado, relogio } from './dados.js';
+import { abrirStore, comTempo } from './store.js';
+import { som, ac, setMudo, estaMudo, musica } from './sons.js';
+import { GATO_SVG } from './gato.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const LINK = 'alyssonmsa.github.io/game-gatuno-2026/eleicao';
+
+/* ---------- palco escalado pra qualquer TV ---------- */
+const palco = $('#palco');
+function escala(){ const k = Math.min(innerWidth/1600, innerHeight/900); palco.style.transform = `translate(-50%, -50%) scale(${k})`; }
+addEventListener('resize', escala); escala();
+
+/* ---------- patrocinadores (duas voltas pra emendar) ---------- */
+$('#trilho').innerHTML = [0, 1].map(() => PATROCINADORES.map(p =>
+  `<div class="placa" style="background:${p.fundo}"><img src="../sprites/patrocinadores/${p.logo}.png" alt="${esc(p.nome)}"></div>`).join('')).join('');
+
+/* ---------- dados ao vivo: configuração (pública) e total de votos (se a auditoria estiver logada neste navegador) ---------- */
+let store = null, cfg = null, cfgOk = false, est = 'conectando';
+const agora = () => store ? store.agora() : Date.now();
+comTempo(abrirStore(), 25000, 'conexão').then(s => {
+  store = s;
+  s.onConfig(c => { cfg = c; cfgOk = true; tick(); });
+  let pararVotos = () => {};
+  s.onAdmin(ok => {
+    pararVotos(); pararVotos = () => {};
+    $('#chipVotos').hidden = !ok;
+    if (ok) pararVotos = s.onVotos(v => { const n = Object.keys(v || {}).length; $('#chipVotos').innerHTML = `<b>${n}</b> ${n === 1 ? 'voto' : 'votos'}`; }) || (() => {});
+  });
+}).catch(e => { console.warn('[tv]', e); $('#chipStatus').textContent = 'Sem conexão'; });
+
+function tick(){
+  const t = agora();
+  est = cfgOk ? estado(cfg, t) : 'conectando';
+  const chip = $('#chipStatus');
+  chip.className = 'chip ' + est;
+  chip.innerHTML = est === 'aberta' ? `Votação aberta · <b>${relogio(cfg.encerraEm - t)}</b>`
+                 : est === 'encerrada' ? 'Gatunagem encerrada' : est === 'fechada' ? 'Urna lacrada' : 'Conectando…';
+  document.querySelectorAll('[data-rel]').forEach(el => el.textContent = est === 'aberta' ? relogio(cfg.encerraEm - t) : '--:--');
+  $('#qrCanto').hidden = est === 'encerrada';   // urna fechada: nada de "vote pelo celular"
+}
+setInterval(tick, 250); tick();
+
+/* =========================================================
+   CENAS
+   ========================================================= */
+const area = $('#area');
+let pular = null;            // botão "próxima cena"
+let cenaAtual = null;
+
+function trocar(html, cls){
+  const velha = cenaAtual;
+  if (velha){ velha.classList.add('saindo'); setTimeout(() => velha.remove(), 450); }
+  const el = document.createElement('div'); el.className = 'cena ' + cls; el.innerHTML = html;
+  area.appendChild(el); cenaAtual = el; return el;
+}
+// espera a duração da cena (ou o "próxima cena"), com a barra de progresso
+function durar(ms){
+  const barra = $('#progresso');
+  barra.style.transition = 'none'; barra.style.width = '0';
+  void barra.offsetWidth;
+  barra.style.transition = `width ${ms}ms linear`; barra.style.width = '100%';
+  return new Promise(r => { const t = setTimeout(r, ms); pular = () => { clearTimeout(t); r(); }; });
+}
+const qrCanto = mostrar => $('#qrCanto').classList.toggle('fora', !mostrar);
+
+async function cenaVideo(){
+  if (!CFG.midia?.video) return;
+  const box = $('#videoCena'), vid = $('#vid');
+  if (!vid.src) vid.src = CFG.midia.video;
+  musica.parar();
+  vid.muted = !somLiberado || estaMudo(); vid.currentTime = 0;
+  box.classList.add('on');
+  const fim = new Promise(r => { vid.onended = r; vid.onerror = r; pular = r; setTimeout(r, 30000); });
+  try { await vid.play(); } catch(e){ vid.muted = true; try { await vid.play(); } catch(e2){ box.classList.remove('on'); musica.tocar(); return; } }
+  await fim;
+  vid.pause(); box.classList.remove('on'); musica.tocar();
+}
+
+async function cenaVote(){
+  qrCanto(false);
+  const aberta = est === 'aberta';
+  trocar(`
+    <div class="txt">
+      <p class="eyebrow surge">A Justiça Gatuna convoca</p>
+      <h2 class="surge" style="animation-delay:.1s">VOTE NO<br><em>GATUNO DO ANO!</em></h2>
+      <ol>
+        <li class="surge" style="animation-delay:.25s"><i>1</i> Aponte a câmera do celular pro QR code</li>
+        <li class="surge" style="animation-delay:.35s"><i>2</i> Entre na cabine eleitoral</li>
+        <li class="surge" style="animation-delay:.45s"><i>3</i> Digite o número do seu gatuno e aperte CONFIRMA</li>
+      </ol>
+      <div class="relogio surge" style="animation-delay:.6s">${aberta ? '<span>A urna fecha em</span><b data-rel>--:--</b>' : '<span>A votação abre em breve</span>'}</div>
+    </div>
+    <div class="qr surge" style="animation-delay:.2s"><img src="media/qr-votar.png" alt=""><b>Vote pelo celular</b><span>${LINK}</span></div>
+    <div class="rostos">${CANDIDATOS.map((c, i) => `<div style="animation-delay:${.7 + i*.06}s"><img src="${c.rosto}" alt=""><span>${c.numero}</span></div>`).join('')}</div>`, 'vote');
+  tick();
+  await durar(12000);
+  qrCanto(true);
+}
+
+async function cenaCandidato(c){
+  const max = Math.max(...ATRIBUTOS.map(([k]) => c.ficha[k] ?? 0));
+  const el = trocar(`
+    <div class="fundo"></div>
+    <img class="corpo" src="${c.corpo}" alt="${esc(c.nome)}">
+    <div class="info">
+      <span class="tag-hgg surge">Horário Gatuno Gratuito</span>
+      <div class="numero surge" style="animation-delay:.15s"><span>Número</span><b>${c.numero[0]}</b><b>${c.numero[1]}</b></div>
+      <h2 class="surge" style="animation-delay:.3s">${esc(c.nome)}</h2>
+      <p class="partido surge" style="animation-delay:.4s">Partido <b>${PARTIDO.sigla}</b> · ${esc(CARGO)}</p>
+      <p class="slogan surge" style="animation-delay:.5s">“${esc(c.titulo)}”</p>
+      <div class="barras">${ATRIBUTOS.map(([k, nome], i) => `<div class="barra surge${(c.ficha[k] ?? 0) === 100 ? ' max' : ''}" style="animation-delay:${.6 + i*.08}s"><span>${nome}</span><span class="t"><i data-v="${c.ficha[k] ?? 0}"></i></span><span class="v">${c.ficha[k] ?? 0}</span></div>`).join('')}</div>
+      <div class="comovotar surge" style="animation-delay:1s">Pra votar nele: digite <b>${c.numero}</b> e aperte CONFIRMA</div>
+    </div>`, 'cand');
+  el.style.setProperty('--c', c.cor || '#e2f04a');
+  setTimeout(() => el.querySelectorAll('.barra .t i').forEach(i => i.style.width = i.dataset.v + '%'), 900);
+  await durar(7000);
+}
+
+async function cenaUrna(){
+  const c = CANDIDATOS[Math.floor(Math.random()*CANDIDATOS.length)];
+  const el = trocar(`
+    <div class="mini-urna">
+      <div class="moldura"><div class="lcd" id="dLcd"></div></div>
+      <div class="painel">
+        <div class="jg">JUSTIÇA GATUNA</div>
+        <div class="tecl">${[1,2,3,4,5,6,7,8,9,0].map(n => `<div class="k${n === 0 ? ' zero' : ''}" data-k="${n}">${n}</div>`).join('')}</div>
+        <div class="esp"><div class="k br">BRANCO</div><div class="k co">CORRIGE</div><div class="k cf" data-k="ok">CONFIRMA</div></div>
+      </div>
+    </div>
+    <div class="titulo">
+      <p class="eyebrow">Na cabine</p><h2>É assim que se vota</h2>
+      <ol class="passos"><li data-p="1">Digite o número: <b>${c.numero}</b></li><li data-p="2">Confira o gatuno na tela</li><li data-p="3">Aperte o verde: <b>CONFIRMA</b></li></ol>
+    </div>`, 'demo');
+  const lcd = el.querySelector('#dLcd');
+  const cab = `<div class="sv">SEU VOTO PARA</div><div class="cg">${esc(CARGO)}</div>`;
+  const caixas = d => `<div class="nm">Número: ${[0, 1].map(i => `<span class="cx${!d[i] && i === d.length ? ' cur' : ''}">${d[i] ?? ''}</span>`).join('')}</div>`;
+  const passo = n => el.querySelectorAll('.passos li').forEach(li => li.classList.toggle('on', +li.dataset.p === n));
+  const aperta = k => { const b = el.querySelector(`.k[data-k="${k}"]`); if (!b) return; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); };
+  lcd.innerHTML = cab + caixas('');
+  const fim = durar(9500);
+  let parou = false; fim.then(() => parou = true);
+  await espera(1000); if (parou) return fim;
+  passo(1); aperta(c.numero[0]); som.tecla(); lcd.innerHTML = cab + caixas(c.numero[0]);
+  await espera(550); if (parou) return fim;
+  aperta(c.numero[1]); som.tecla();
+  lcd.innerHTML = cab + caixas(c.numero) + `<div class="dados">Nome: <b>${esc(c.nome)}</b><br>Partido: ${PARTIDO.sigla}</div><div class="foto"><img src="${c.corpo}" alt=""></div>
+    <div class="rod">Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto</div>`;
+  passo(2);
+  await espera(2600); if (parou) return fim;
+  passo(3); aperta('ok'); som.confirma(); lcd.innerHTML = '<div class="fim">FIM</div>';
+  return fim;
+}
+
+async function cenaSandro(){
+  if (!SANDRO) return;
+  trocar(`
+    <img class="corpo" src="${SANDRO.corpo}" alt="Sandro">
+    <span class="carimbo">CONFISCADO</span>
+    <div class="info">
+      <p class="eyebrow surge">Justiça Gatuna informa</p>
+      <h2 class="surge" style="animation-delay:.1s">SANDRO</h2>
+      <div class="num surge" style="animation-delay:.2s">NÚMERO ${SANDRO.numero} · CANDIDATURA CONFISCADA</div>
+      <p class="t surge" style="animation-delay:.4s">Ele ensinou a gatunagem pra todo mundo. Na Justiça Gatuna, <b>professor não concorre</b>.</p>
+    </div>`, 'sandro');
+  setTimeout(() => som.carimbo(), 1050);
+  setTimeout(() => som.miau(), 1700);
+  await durar(7000);
+}
+
+async function cenaAviso(){
+  const enc = est === 'encerrada';
+  trocar(`
+    <p class="eyebrow surge">Justiça Gatuna</p>
+    <h2 class="surge" style="animation-delay:.1s">${enc ? 'GATUNAGEM ENCERRADA' : 'URNA LACRADA'}</h2>
+    <p class="surge" style="animation-delay:.25s">${enc ? 'A urna fechou. Quem será o Gatuno do Ano?' : 'A votação abre em breve. Prepare o seu voto!'}</p>
+    <div class="gatos">${CANDIDATOS.map((_, i) => `<span style="display:contents">${GATO_SVG.replace('<svg ', `<svg style="animation-delay:${.3 + i*.07}s, ${i*.2}s" `)}</span>`).join('')}</div>`, 'aviso');
+  await durar(9000);
+}
+
+/* ---------- roteiro: vídeo, chamada pra votar e o horário gatuno, em loop ---------- */
+let filaCand = [];
+function proximosCandidatos(n){
+  const out = [];
+  while (out.length < n){ if (!filaCand.length) filaCand = [...CANDIDATOS]; out.push(filaCand.shift()); }
+  return out;
+}
+async function rodar(){
+  await espera(400);
+  while (true){
+    await cenaVideo();
+    if (est === 'encerrada'){ await cenaAviso(); for (const c of proximosCandidatos(3)) await cenaCandidato(c); await cenaSandro(); continue; }
+    await (est === 'aberta' ? cenaVote() : cenaAviso());
+    for (const c of proximosCandidatos(3)) await cenaCandidato(c);
+    if (est === 'aberta') await cenaUrna();
+    for (const c of proximosCandidatos(3)) await cenaCandidato(c);
+    await cenaSandro();
+    if (est === 'aberta') await cenaVote();
+    for (const c of proximosCandidatos(3)) await cenaCandidato(c);
+    if (est === 'aberta') await cenaUrna();
+  }
+}
+
+/* ---------- início: um clique libera som e tela cheia; sem clique começa mudo ---------- */
+let somLiberado = false;
+setMudo(false);
+function comecar(comSom){
+  if (!$('#inicio')) return;
+  $('#inicio').remove();
+  if (comSom){
+    somLiberado = true; ac();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else setMudo(true);
+  syncSom(); musica.tocar(); rodar();
+}
+$('#btnIniciar').addEventListener('click', e => { e.stopPropagation(); comecar(true); });
+$('#inicio').addEventListener('click', () => comecar(true));
+let n = 10;
+const conta = setInterval(() => { n--; const el = $('#contaInicio'); if (el) el.textContent = n; if (n <= 0){ clearInterval(conta); comecar(false); } }, 1000);
+
+/* ---------- controles (aparecem quando o mouse mexe) ---------- */
+function syncSom(){ $('#cSom').textContent = estaMudo() ? '🔇 Som' : '🔊 Som'; }
+$('#cSom').addEventListener('click', () => { somLiberado = true; ac(); setMudo(!estaMudo()); syncSom(); const v = $('#vid'); if (v) v.muted = estaMudo(); });
+$('#cProx').addEventListener('click', () => pular?.());
+$('#cCheia').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); pular?.(); }
+  else if (e.key === 'f' || e.key === 'F') $('#cCheia').click();
+  else if (e.key === 'm' || e.key === 'M') $('#cSom').click();
+});
+let mt = 0;
+function moveu(){ document.body.classList.remove('sem-mouse'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.add('sem-mouse'), 2500); }
+addEventListener('pointermove', moveu); moveu();
+</script>
+</body>
+</html>

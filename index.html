@@ -376,7 +376,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
   </section>
 </div>
 
-<script src="gatunos.js?v=2026120502"></script>
+<script src="gatunos.js?v=2026120503"></script>
 <script>
 /* =========================================================
    PERSONAGENS — o cadastro fica em gatunos.js (usado também pela eleição).
@@ -389,18 +389,8 @@ const ATRIBUTOS = GATUNOS_ATRIBUTOS.map(([k, nome]) => [k, nome]);
 const FICHAS = Object.fromEntries(GATUNOS_BASE.map(g => [g.id, g.ficha]));
 const GAMES_TO_WIN = 1;   // o jogo acaba quando o gatuno fecha o primeiro game (1x0)
 
-// patrocinadores: logo em sprites/patrocinadores/ e a cor de fundo da placa
-const PATROCINADORES = [
-  { nome:'Arena Fitness',   logo:'arena-fitness', fundo:'#000000' },
-  { nome:'Bem Família',     logo:'bem-familia',   fundo:'#ffffff' },
-  { nome:"Bob's",           logo:'bobs',          fundo:'#ffffff' },
-  { nome:'Edeconsil',       logo:'edeconsil',     fundo:'#ffffff' },
-  { nome:'Emive',           logo:'emive',         fundo:'#f8f8f8' },
-  { nome:'Hortix',          logo:'hortix',        fundo:'#ffffff' },
-  { nome:'Med Surgery',     logo:'med-su',        fundo:'#ffffff' },
-  { nome:'Oftalmo Centro',  logo:'oftalmo',       fundo:'#ffffff' },
-  { nome:'Silveira Inc.',   logo:'silveira',      fundo:'#f7f7f7' },
-];
+// patrocinadores: ficam em gatunos.js (o Modo TV da eleição usa a mesma lista)
+const PATROCINADORES = globalThis.PATROCINADORES_BASE;
 
 const ROUBOS = {
   fora:        { nome:'Grito de FORA',     falas:['FORA! Vi daqui, claríssimo.','FORA! Fora fora fora.','Saiu. Uns dois dedos. Fora.'], nota:m=>`a bola quicou ${m} cm dentro da quadra.` },

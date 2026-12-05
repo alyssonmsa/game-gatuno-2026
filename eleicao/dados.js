@@ -11,7 +11,8 @@ export const PARTIDO = { sigla:'MIOUT', nome:'MIOUT' };
 export const NUMEROS_POLITICOS = ['13', '22'];
 
 export const ATRIBUTOS = globalThis.GATUNOS_ATRIBUTOS;
-const BASE = globalThis.GATUNOS_BASE.map(g => ({ id:g.id, nome:g.nome, titulo:g.titulo, ficha:g.ficha, numero:g.numeroUrna, confiscado:!!g.confiscado, corpo:g.corpo, rosto:g.rosto }));
+export const PATROCINADORES = globalThis.PATROCINADORES_BASE || [];
+const BASE = globalThis.GATUNOS_BASE.map(g => ({ id:g.id, nome:g.nome, titulo:g.titulo, cor:g.cor, ficha:g.ficha, numero:g.numeroUrna, confiscado:!!g.confiscado, corpo:g.corpo, rosto:g.rosto }));
 // concorrem todos menos o confiscado; o confiscado (Sandro) aparece por último na urna
 export const CANDIDATOS = BASE.filter(c => !c.confiscado);
 export const SANDRO = BASE.find(c => c.confiscado) || null;

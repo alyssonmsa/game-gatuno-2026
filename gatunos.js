@@ -76,3 +76,16 @@ globalThis.GATUNOS_BASE = [
     roubos:['linha', 'segundaBola', 'pombo', 'rede'],
     frases:{ linha:'Quem você acha que ensinou a linha a andar? Fora.' } },
 ];
+
+// patrocinadores: logo em sprites/patrocinadores/<logo>.png e a cor de fundo da placa (jogo e Modo TV)
+globalThis.PATROCINADORES_BASE = [
+  { nome:'Arena Fitness',   logo:'arena-fitness', fundo:'#000000' },
+  { nome:'Bem Família',     logo:'bem-familia',   fundo:'#ffffff' },
+  { nome:"Bob's",           logo:'bobs',          fundo:'#ffffff' },
+  { nome:'Edeconsil',       logo:'edeconsil',     fundo:'#ffffff' },
+  { nome:'Emive',           logo:'emive',         fundo:'#f8f8f8' },
+  { nome:'Hortix',          logo:'hortix',        fundo:'#ffffff' },
+  { nome:'Med Surgery',     logo:'med-su',        fundo:'#ffffff' },
+  { nome:'Oftalmo Centro',  logo:'oftalmo',       fundo:'#ffffff' },
+  { nome:'Silveira Inc.',   logo:'silveira',      fundo:'#f7f7f7' },
+];

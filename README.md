@@ -19,6 +19,7 @@ Escolha um dos atletas e tente ganhar um ponto. Só um. Ele sempre rouba.
 
 **Votar:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/
 **Auditoria e telão:** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/auditoria.html
+**Modo TV (vitrine automática):** https://alyssonmsa.github.io/game-gatuno-2026/eleicao/tv.html
 
 Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**. A abertura e a tela inicial são com o celular deitado; a cabine funciona deitada ou em pé (a urna acompanha o celular). No iPhone, um "deslize pra cima" esconde as barras do Safari nas telas deitadas; no Android, o primeiro toque entra em tela cheia.
 
@@ -28,6 +29,9 @@ Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**
 - **13 ou 22:** "Ah não! Aqui não é lugar de política!", com a bandeira do Brasil. Branco e nulo também não passam: o voto é obrigatório.
 - **Auditoria** (`admin_gatuno` / `gatunoprime`): abre a votação pelo tempo escolhido, prorroga ou encerra, acompanha a apuração ao vivo e comanda o telão.
 - **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa, confete e o Troféu Gatuno 2026.
+
+### Modo TV
+Vitrine automática pra TV deitada enquanto a votação está aberta, sem precisar de ninguém mexendo: vídeo de abertura, chamada pra votar com QR code e contagem regressiva, "Horário Gatuno Gratuito" com cada candidato (caricatura, número, slogan e atributos), uma urna votando sozinha e o Sandro confiscado. Patrocinadores passam numa faixa embaixo. Um clique em "Iniciar" libera o som e a tela cheia; sem clique, começa mudo em 10 segundos. Se a auditoria estiver logada no mesmo navegador, mostra o total de votos (sem revelar quem está ganhando). Na hora do resultado, troque pro telão da auditoria.
 
 ### Incluir outro atleta (jogo e eleição)
 Os atletas ficam num cadastro só, `gatunos.js`, que o jogo e a eleição usam.
