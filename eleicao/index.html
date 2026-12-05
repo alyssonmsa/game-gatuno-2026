@@ -84,7 +84,7 @@ button{font:inherit;color:inherit}
 #girar p{margin:0;max-width:30ch;color:var(--muted);font-size:19px;font-weight:600}
 /* iPhone: a página ganha uma rolagem curta; deslizar pra cima faz o Safari esconder as barras */
 html.ios-rolagem, html.ios-rolagem body{height:auto;overflow:visible;overscroll-behavior:auto}
-html.ios-rolagem body::after{content:"";display:block;height:calc(100vh + 90px);height:calc(100lvh + 90px)}
+html.ios-rolagem body::after{content:"";display:block;height:calc(100vh + 320px);height:calc(100lvh + 320px)}
 #deslize{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;touch-action:pan-y;background:rgba(5,10,8,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 html.ios-rolagem.barras #deslize{display:flex}
 #deslize .mao{font-size:54px;line-height:1;animation:sobeMao 1.4s cubic-bezier(.5,0,.3,1) infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}
@@ -514,16 +514,35 @@ function barrasEscondidas(){
   const curto = curtoMax, h = window.visualViewport?.height || innerHeight;
   return h >= curto*.9;
 }
+/* O aviso some quando: a área visível ficou do tamanho da tela (barras escondidas) OU a pessoa já
+   deslizou (Safari com barra de abas ou barrinha compacta nunca chega a 100%). Volta quando a área
+   visível encolhe de novo (as barras reapareceram) e aí a página é rolada pro topo, pra ter espaço
+   pra deslizar outra vez. */
+let deslizou = false, alturaMax = 0, fimRolagem = 0;
+const alturaVisivel = () => window.visualViewport?.height || innerHeight;
 function checarBarras(){
   if (!modoIOS) return;
-  const deitado = innerWidth > innerHeight;
-  DOC.classList.toggle('barras', deitado && !iosIgnorar && !barrasEscondidas());
+  const deitado = innerWidth > innerHeight, h = alturaVisivel();
+  if (!deitado){ alturaMax = 0; deslizou = false; DOC.classList.remove('barras'); return; }
+  if (h > alturaMax) alturaMax = h;
+  if (deslizou && h < alturaMax - 40){ deslizou = false; alturaMax = h; }   // barras voltaram: nova referência
+  const mostrar = !iosIgnorar && !deslizou && !barrasEscondidas();
+  if (mostrar && !DOC.classList.contains('barras')) scrollTo(0, 0);
+  DOC.classList.toggle('barras', mostrar);
 }
 window.checarBarras = checarBarras;
+// deslizou: espera o gesto terminar antes de travar a rolagem (senão corta o gesto no meio)
+function aoRolar(){
+  if (!DOC.classList.contains('barras')) return;
+  clearTimeout(fimRolagem);
+  fimRolagem = setTimeout(() => { if (scrollY > 40){ deslizou = true; alturaMax = alturaVisivel(); checarBarras(); } }, 350);
+}
 if (modoIOS){
   DOC.classList.add('ios-rolagem');
   scrollTo(0, 0);
-  ['resize', 'scroll', 'orientationchange'].forEach(ev => addEventListener(ev, checarBarras, { passive:true }));
+  ['resize', 'orientationchange'].forEach(ev => addEventListener(ev, checarBarras, { passive:true }));
+  addEventListener('scroll', aoRolar, { passive:true });
+  addEventListener('touchend', aoRolar, { passive:true });
   window.visualViewport?.addEventListener('resize', checarBarras);
   setInterval(checarBarras, 600);
   // com as barras escondidas, só o comprovante rola; o resto não deixa a página voltar
