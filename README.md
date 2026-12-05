@@ -29,11 +29,12 @@ Módulo de votação para eleger o Gatuno do Ano, na urna da **Justiça Gatuna**
 - **Auditoria** (`admin_gatuno` / `gatunoprime`): abre a votação pelo tempo escolhido, prorroga ou encerra, acompanha a apuração ao vivo e comanda o telão.
 - **Telão** (pra TV): os candidatos ficam escondidos como gatos na sombra. A cada clique (→, espaço ou passador de slides), um gato vira o gatuno com o total de votos. No 2º lugar a turma de fora entra em volta do pódio; o 1º vem com rufar, coroa, confete e o Troféu Gatuno 2026.
 
-### Incluir outro candidato
+### Incluir outro atleta (jogo e eleição)
+Os atletas ficam num cadastro só, `gatunos.js`, que o jogo e a eleição usam.
 1. Caricatura sem fundo em `sprites/<id>.png` (corpo inteiro) e o rosto em `sprites/<id>_rosto.png` (256x256).
-2. Uma linha nova em `CANDIDATOS`, no `eleicao/dados.js` (nome, slogan e os 5 atributos).
+2. Uma entrada nova em `GATUNOS_BASE`, no `gatunos.js` (nome, slogan, cor, os 5 atributos e os roubos favoritos).
 
-O número na urna sai sozinho (pulando 13, 22 e os fixos), e a urna, a apuração e o telão se ajustam ao tamanho da lista. Pra ele aparecer também no jogo de tênis, inclua o mesmo atleta em `GATUNOS` e `FICHAS` no `index.html`.
+Pronto: aparece na grade do jogo, na urna, na apuração e no telão. O número na urna sai sozinho (01, 02…, pulando 13, 22 e os fixos, como o 24 do Moucherek).
 
 ### Colocar no ar com votos de verdade (Firebase)
 Sem Firebase, o módulo roda em **modo demonstração**: os votos ficam só no navegador, bom pra ensaiar.
@@ -56,12 +57,14 @@ Ficam em `eleicao/media/` e são apontados em `eleicao/config.js` (`midia`):
 ### Arquivos do módulo
 - `eleicao/index.html`: urna do eleitor.
 - `eleicao/auditoria.html`: login, controle da votação, apuração e telão.
-- `eleicao/dados.js`: candidatos, números na urna e atributos (os mesmos do jogo de tênis).
+- `gatunos.js` (na raiz): cadastro único dos atletas, usado pelo jogo e pela eleição.
+- `eleicao/dados.js`: regras da urna (números automáticos, partido, cargo).
 - `eleicao/config.js`: Firebase, login da auditoria e mídia.
 - `firebase/database.rules.json`: regras de segurança (só vota com a urna aberta, cada um no próprio voto, só a auditoria lê os votos).
 
 ## Editar atletas
+Em `gatunos.js` (vale pro jogo e pra eleição):
+- `GATUNOS_BASE`: nome, slogan, cor, atributos da ficha técnica (0 a 100), roubos favoritos e falas de cada atleta.
+
 No começo do script em `index.html`:
-- `GATUNOS`: nome, slogan, cor, roubos favoritos e falas de cada atleta.
-- `FICHAS`: atributos da ficha técnica (0 a 100).
 - `ROUBOS` e `ARBITRO`: falas dos roubos e respostas do árbitro.

@@ -562,7 +562,8 @@ function montarTurma(){
   const fora = rev.ranking.slice(3).map(r => ({ c:porId(r.id), r }));
   const lado = [{ x:-10, b:40, h:300 }, { x:150, b:140, h:240 }, { x:270, b:20, h:215 }, { x:40, b:240, h:200 }, { x:190, b:300, h:170 }, { x:-40, b:380, h:160 }];
   const lugares = lado.flatMap(L => [L, { ...L, x:1400 - L.x }]);
-  const lista = [...fora, { c:SANDRO, sandro:true }], fator = lista.length > 6 ? .82 : 1;
+  // Sandro sempre na frente (primeiro lugar da lista de posições), pra o carimbo aparecer
+  const lista = [...(SANDRO ? [{ c:SANDRO, sandro:true }] : []), ...fora], fator = lista.length > 6 ? .82 : 1;
   $('#tTrofeu').classList.toggle('pequeno', lista.length > 6);
   $('#tTurma').innerHTML = lista.map((o, k) => { const L = lugares[k % lugares.length];
     return `<div class="amigo" style="left:${L.x}px;bottom:${Math.round(L.b*fator)}px;height:${Math.round(L.h*fator)}px;animation-delay:${.15*k}s, ${.9 + k*.13}s;z-index:${L.b <= 40 ? 3 : 1}">
