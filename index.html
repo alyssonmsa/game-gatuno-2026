@@ -376,7 +376,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,7.5v
   </section>
 </div>
 
-<script src="gatunos.js?v=2026120504"></script>
+<script src="gatunos.js?v=2026120505"></script>
 <script>
 /* =========================================================
    PERSONAGENS — o cadastro fica em gatunos.js (usado também pela eleição).
@@ -849,7 +849,7 @@ function showCheatCard(){
   $('#cheatCard').hidden = false;
   awardOpp();
   if (type === 'placar') $('#pOpp').classList.add('glitch');
-  $('#btnNext').focus({ preventScroll:true });
+  if (!document.body.classList.contains('demo')) $('#btnNext').focus({ preventScroll:true });   // no modo demonstração não rouba o teclado da TV
 }
 $('#btnProtest').addEventListener('click', () => {
   S.stats.protests++; S.cheat.protests++;

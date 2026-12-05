@@ -231,12 +231,12 @@ body.sem-mouse .controles{opacity:0;pointer-events:none}
 <!-- versão dos arquivos: troque o v= a cada publicação pra nenhum navegador misturar arquivo velho com novo -->
 <script type="importmap">
 { "imports": {
-  "./config.js": "./config.js?v=2026120504",
-  "./dados.js": "./dados.js?v=2026120504",
-  "./store.js": "./store.js?v=2026120504",
-  "./sons.js": "./sons.js?v=2026120504",
-  "./gato.js": "./gato.js?v=2026120504",
-  "../gatunos.js": "../gatunos.js?v=2026120504"
+  "./config.js": "./config.js?v=2026120505",
+  "./dados.js": "./dados.js?v=2026120505",
+  "./store.js": "./store.js?v=2026120505",
+  "./sons.js": "./sons.js?v=2026120505",
+  "./gato.js": "./gato.js?v=2026120505",
+  "../gatunos.js": "../gatunos.js?v=2026120505"
 } }
 </script>
 <script type="module">
@@ -488,6 +488,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F') $('#cCheia').click();
   else if (e.key === 'm' || e.key === 'M') $('#cSom').click();
 });
+// o jogo dentro do celular não pode ficar com o teclado da TV
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur(), window.focus(); }, 0));
 let mt = 0;
 function moveu(){ document.body.classList.remove('sem-mouse'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.add('sem-mouse'), 2500); }
 addEventListener('pointermove', moveu); moveu();
